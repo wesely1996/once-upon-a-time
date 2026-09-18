@@ -19,6 +19,8 @@ decisions: `docs/ARCHITECTURE.md`.
 - `npm run check` — lint + typecheck + tests + content validation (run before every commit)
 - `npm test` — Vitest (pure logic in `lib/**/*.test.ts`)
 - `npm run validate:content` — cross-checks data/*.json and content/stories/*.mdx
+- `npm run test:e2e` — Playwright (desktop + mobile) + axe, against a production build on :3100.
+  `E2E_SKIP_BUILD=1` reuses the last build. Keep workers low; one `next start` serves them all.
 - `npm run build` — production build; must stay green
 
 ## Content model (file backend)
@@ -45,6 +47,22 @@ decisions: `docs/ARCHITECTURE.md`.
   slugs return a real 404. `/stories` streams its URL-dependent list inside `<Suspense>`.
 - Reader settings: localStorage + pre-paint inline script for everyone; synced to
   Redis for signed-in users. Keep pages static — don't read cookies in layouts.
+
+## Design system ("iron-gall and verdigris")
+- Tokens live in `app/globals.css`: `[data-theme=paper|sepia|night]` blocks, exposed to Tailwind as
+  `bg-bg`, `bg-surface`, `text-ink`, `text-muted`, `text-accent`, `border-rule`, `text-rubric`.
+  `lib/reader-settings/contrast.test.ts` parses these blocks and enforces WCAG AA; keep one
+  declaration per line. Never hard-code colours in components.
+- Type: `font-display` (Alegreya) for titles, `font-sans` (Alegreya Sans) for interface,
+  `font-atlas` (Alegreya SC) only for map lettering, `font-reading` for story text (reader's choice).
+  In-world years use the `.years` class (old-style figures).
+- The atlas is the one bold element. Rubric red is used only for the story drop capital.
+- Avoid: all-caps eyebrow labels, meta joined with "·", "→" appended to links, card shadows.
+  Write meta as plain phrases ("Set in Varrow, in the Age of Crowns").
+- Reading settings: `data-*` on <html>, set before paint by `lib/reader-settings/pre-paint-script.ts`
+  (kept in sync with `dom.ts` by a test). Client state via `useReaderSettings()`.
+- The map (`components/map/world-map.tsx`) is a Server Component; regions are SVG links, hover/focus
+  in CSS. Geometry in `data/map.json` shares vertices between neighbouring regions.
 
 ## Conventions
 - Conventional Commits (`feat(reader): …`, `fix(admin): …`, `content: …`, `chore: …`)

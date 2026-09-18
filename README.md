@@ -14,8 +14,13 @@ publishes new stories from a web form. Nobody edits files or databases by hand.
 - **Library**: every story with its era, in-world date, region and reading time;
   filter by region (sub-regions included) and era, and sort by chronology, newest or title.
   Filters live in the URL, so any view can be shared.
+- **World map**: an atlas of Vermunt. Choose a region to see its tales.
+- **Timeline**: every era of the world, with its stories in order.
 - **Reading view**: typographic MDX rendering, links between stories with computed
   backlinks, and previous/next navigation through world chronology.
+- **Reading settings**: Paper, Sepia and Night themes (or follow the device), four typefaces,
+  six sizes, line spacing, margins and alignment. Saved on the device and applied
+  before the page paints, so there's no flash.
 - **Free and premium stories**: premium tales show a teaser to readers without access.
   The gate is enforced on the server, so the full text is never sent.
 - **Content validation**: one command checks that every reference between stories,
@@ -30,7 +35,7 @@ publishes new stories from a web form. Nobody edits files or databases by hand.
 | Styling | Tailwind CSS v4 + `@tailwindcss/typography` |
 | Content | JSON metadata + MDX story bodies, validated with Zod 4 |
 | Runtime store | Upstash Redis (accounts & reader settings, from Phase 3) |
-| Tests | Vitest |
+| Tests | Vitest (unit) · Playwright + axe-core (end-to-end, accessibility) |
 | Hosting | Vercel (preview per PR, production on `main`) |
 
 ## Getting started
@@ -53,6 +58,7 @@ Copy `.env.example` to `.env.local` once later phases need secrets.
 | `npm run build` / `npm start` | Production build / serve it |
 | `npm run check` | Lint + typecheck + tests + content validation. Run before committing |
 | `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | End-to-end and accessibility tests (Playwright) against a production build. First run: `npx playwright install chromium` |
 | `npm run validate:content` | Check `data/` and `content/` for broken references and stale fields |
 
 ## Content
@@ -100,7 +106,7 @@ production; Google Sheets or a database later). See [docs/ARCHITECTURE.md](docs/
 
 - [x] **Phase 0**: scaffolding, content model, seed world
 - [x] **Phase 1**: content pipeline, library and story pages, validation, tests
-- [ ] **Phase 2**: reader experience: designed library, world map, timeline, reading settings & themes
+- [x] **Phase 2**: reader experience: designed library, world map, timeline, reading settings & themes
 - [ ] **Phase 3**: accounts (reader & writer), admin panel for writing stories
 - [ ] **Phase 4**: CI/CD, Vercel deployment, publishing from production via GitHub commits
 - [ ] **Phase 5**: groundwork for subscriptions (premium access, no payments yet)

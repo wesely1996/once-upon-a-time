@@ -1,0 +1,30 @@
+{
+  "calendarName": "Reckoning of the Sundering",
+  "yearSuffix": "AS",
+  "eras": [
+    {
+      "id": "elder-days",
+      "name": "The Elder Days",
+      "description": "The age of dragons and the first kingdoms, before the sky broke.",
+      "startYear": -4000,
+      "endYear": -1,
+      "order": 1
+    },
+    {
+      "id": "the-sundering",
+      "name": "The Sundering",
+      "description": "The century of fire when the old empire fell and the Ashen Reach was born.",
+      "startYear": 0,
+      "endYear": 112,
+      "order": 2
+    },
+    {
+      "id": "age-of-crowns",
+      "name": "The Age of Crowns",
+      "description": "Kingdoms, guilds and free cities rise from the ruins, and keep a wary eye on the ash.",
+      "startYear": 113,
+      "endYear": null,
+      "order": 3
+    }
+  ]
+}

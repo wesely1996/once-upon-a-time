@@ -1,0 +1,50 @@
+[
+  {
+    "id": "pale-heights",
+    "slug": "pale-heights",
+    "name": "The Pale Heights",
+    "description": "A frozen crown of peaks and barrow-fields where the dead kings of the Elder Days are said to sleep lightly.",
+    "parentId": null,
+    "color": "#9fb3c8"
+  },
+  {
+    "id": "sylvaran-wilds",
+    "slug": "sylvaran-wilds",
+    "name": "The Sylvaran Wilds",
+    "description": "Elder forest ruled by the fading elven courts. Roads bend here, and not always toward where you meant to go.",
+    "parentId": null,
+    "color": "#7f9f6b"
+  },
+  {
+    "id": "ironmarch",
+    "slug": "ironmarch",
+    "name": "The Ironmarch",
+    "description": "Dwarf-holds and human border keeps along the Grimspine mountains. Powder, oaths, and grudges older than the Sundering.",
+    "parentId": null,
+    "color": "#a08a6c"
+  },
+  {
+    "id": "ashen-reach",
+    "slug": "ashen-reach",
+    "name": "The Ashen Reach",
+    "description": "Volcanic wastes under a burning sky, where warbands gather and something beneath the ash is listening.",
+    "parentId": null,
+    "color": "#b0705a"
+  },
+  {
+    "id": "saltcrown-coast",
+    "slug": "saltcrown-coast",
+    "name": "The Saltcrown Coast",
+    "description": "A chain of rich, quarrelsome harbour city-states bound together by trade, guild law, and mutual suspicion.",
+    "parentId": null,
+    "color": "#6f93a8"
+  },
+  {
+    "id": "varrow",
+    "slug": "varrow",
+    "name": "Varrow",
+    "description": "The Free City of lamps and fog, largest port of the Saltcrown Coast, governed by the Lamplighters' Guild.",
+    "parentId": "saltcrown-coast",
+    "color": "#c8a45a"
+  }
+]

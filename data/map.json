@@ -1,0 +1,11 @@
+{
+  "viewBox": "0 0 1000 700",
+  "regions": [
+    { "regionId": "pale-heights", "path": "M60 40 L940 40 L920 170 L700 200 L480 160 L260 190 L80 160 Z", "labelAt": [500, 110] },
+    { "regionId": "sylvaran-wilds", "path": "M80 160 L260 190 L480 160 L440 250 L470 360 L300 440 L110 400 Z", "labelAt": [270, 300] },
+    { "regionId": "ironmarch", "path": "M480 160 L700 200 L760 360 L620 420 L470 360 L440 250 Z", "labelAt": [590, 290] },
+    { "regionId": "ashen-reach", "path": "M700 200 L920 170 L950 480 L780 520 L620 420 L760 360 Z", "labelAt": [830, 350] },
+    { "regionId": "saltcrown-coast", "path": "M110 400 L300 440 L470 360 L620 420 L780 520 L700 640 L380 660 L140 580 Z", "labelAt": [330, 520] },
+    { "regionId": "varrow", "path": "M430 560 L500 545 L520 600 L450 620 Z", "labelAt": [475, 585] }
+  ]
+}

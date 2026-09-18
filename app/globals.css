@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 /* Theme tokens. Themes switch via [data-theme] on <html>; Phase 2 adds the
    reader settings panel and a pre-paint script that sets it. */
@@ -36,4 +37,19 @@
 body {
   background: var(--bg);
   color: var(--text);
+}
+
+/* Story body typography, wired to the active theme. Phase 2 layers the
+   reader settings (font, size, leading, measure) on top of these. */
+.prose-story {
+  --tw-prose-body: var(--text);
+  --tw-prose-headings: var(--text);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--text);
+  --tw-prose-quotes: var(--muted);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-hr: var(--border);
+  max-width: none;
+  font-size: 1.1875rem;
+  line-height: 1.65;
 }

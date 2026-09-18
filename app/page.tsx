@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { StoryList } from "@/components/library/story-list";
 import { getRegions, getTimeline, listStories } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
@@ -17,6 +18,9 @@ export default async function HomePage() {
         <p className="mt-3 text-muted">{siteConfig.description}</p>
       </header>
       <StoryList stories={stories} regions={regions} timeline={timeline} />
+      <Link href="/stories" className="mt-10 inline-block text-accent underline underline-offset-4">
+        Browse the library by region and era →
+      </Link>
     </main>
   );
 }

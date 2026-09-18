@@ -10,7 +10,7 @@ import { assertWriter } from "@/lib/auth/viewer";
 import { contentTags } from "@/lib/content";
 import type { CoverImage } from "@/lib/content/types";
 import { StoryConflictError, StoryNotFoundError, StoryValidationError, type StoryDraft } from "@/lib/content/write";
-import { getStoryWriter, WriterUnavailableError } from "@/lib/content/writer";
+import { getStoryWriter, WriterUnavailableError } from "@/lib/content/backend";
 
 /**
  * Creates or updates a story from the writer's form. Server Actions are public

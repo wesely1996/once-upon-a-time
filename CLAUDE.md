@@ -62,6 +62,10 @@ decisions: `docs/ARCHITECTURE.md`.
 - Writes: `app/admin/actions.ts` → `parseStoryForm` → `checkStoryMdx` → `getStoryWriter()`
   (`lib/content/writer.ts`) → `buildStory` + `checkStory` (`lib/content/write.ts`) → `updateTag`.
   New writer backends implement `StoryWriter` and reuse `buildStory`/`checkStory`.
+- Backends: `lib/content/backend.ts` picks fs or github (CONTENT_BACKEND). The desk reads through
+  `getDeskContent()` (uncached, newest incl. unpublished); public pages use the cached reads in
+  `lib/content/index.ts`. GitHub saves commit to `content/desk` + PR; `.github/workflows/content-publish.yml`
+  checks (content-only paths, validate, build) and merges. Setup: `docs/DEPLOYMENT.md`.
 - Next keeps visited pages alive but hidden (<Activity>): reset state that must not survive a
   successful action (see `StoryForm`), and use visibility-aware selectors in Playwright.
 - Never name a form field `id`, `action` or `method` (DOM clobbering of form properties).

@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { deriveStoryStats } from "./derive";
-import { regionsFileSchema, storiesFileSchema, timelineFileSchema, worldMapFileSchema } from "./schema";
+import { expandRegions } from "./query";
+import { mapsFileSchema, regionsFileSchema, storiesFileSchema, timelineFileSchema } from "./schema";
 
 export interface ContentIssue {
   level: "error" | "warning";
@@ -12,7 +13,7 @@ export interface RawContent {
   stories: unknown;
   regions: unknown;
   timeline: unknown;
-  map: unknown;
+  maps: unknown;
   /** Story bodies keyed by filename stem (the story id). */
   bodies: Map<string, string>;
   /** Checks whether a /public-relative asset (e.g. "/covers/x.webp") exists. */
@@ -42,7 +43,7 @@ export function validateContent(raw: RawContent): ContentIssue[] {
   const stories = parse(storiesFileSchema, raw.stories, "data/stories.json");
   const regions = parse(regionsFileSchema, raw.regions, "data/regions.json");
   const timeline = parse(timelineFileSchema, raw.timeline, "data/timeline.json");
-  const map = parse(worldMapFileSchema, raw.map, "data/map.json");
+  const maps = parse(mapsFileSchema, raw.maps, "data/maps.json");
 
   const regionIds = new Set(regions?.map((r) => r.id));
   const eras = new Map(timeline?.eras.map((e) => [e.id, e]));
@@ -75,13 +76,42 @@ export function validateContent(raw: RawContent): ContentIssue[] {
     }
   }
 
-  if (map && regions) {
-    for (const shape of map.regions) {
-      if (!regionIds.has(shape.regionId)) error("data/map.json", `Shape for unknown region "${shape.regionId}"`);
+  if (maps && regions) {
+    findDuplicates(maps.map((m) => m.id)).forEach((id) => error("data/maps.json", `Duplicate map id "${id}"`));
+    const worldMaps = maps.filter((m) => !m.regionId);
+    if (worldMaps.length !== 1) error("data/maps.json", `Expected one world map (without a regionId), found ${worldMaps.length}`);
+
+    for (const map of maps) {
+      const where = `map "${map.id}"`;
+      if (map.image.src.startsWith("/") && !raw.assetExists(map.image.src)) error(where, `Image not found: public${map.image.src}`);
+      if (map.regionId && !regionIds.has(map.regionId)) error(where, `Detail map for unknown region "${map.regionId}"`);
+
+      // A world map shows top-level regions; a detail map shows the sub-regions of its region.
+      const allowed = map.regionId
+        ? new Set([...expandRegions([map.regionId], regions, true)].filter((id) => id !== map.regionId))
+        : new Set(regions.filter((r) => !r.parentId).map((r) => r.id));
+      for (const shape of map.regions) {
+        if (!regionIds.has(shape.regionId)) error(where, `Shape for unknown region "${shape.regionId}"`);
+        else if (!allowed.has(shape.regionId)) {
+          error(where, map.regionId ? `"${shape.regionId}" isn't part of "${map.regionId}"` : `"${shape.regionId}" is a sub-region; put it on its region's detail map`);
+        }
+        const [x, y] = shape.labelAt;
+        if (x < 0 || y < 0 || x > map.image.width || y > map.image.height) error(where, `Label for "${shape.regionId}" is outside the image`);
+      }
+      findDuplicates(map.regions.map((r) => r.regionId)).forEach((id) => error(where, `"${id}" has two shapes`));
     }
-    const mapped = new Set(map.regions.map((r) => r.regionId));
+
+    const world = worldMaps[0];
+    const onWorld = new Set(world?.regions.map((r) => r.regionId));
     for (const region of regions) {
-      if (!mapped.has(region.id)) warn(`region "${region.id}"`, "Region has no shape on the map");
+      if (!region.parentId) {
+        if (world && !onWorld.has(region.id)) warn(`region "${region.id}"`, "Region has no shape on the world map");
+        continue;
+      }
+      const detail = maps.find((m) => m.regionId === region.parentId);
+      if (detail && !detail.regions.some((r) => r.regionId === region.id)) {
+        warn(`region "${region.id}"`, `Region has no shape on the "${detail.id}" map`);
+      }
     }
   }
 

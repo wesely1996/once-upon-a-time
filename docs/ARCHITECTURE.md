@@ -7,11 +7,11 @@
 | Framework | Next.js 16 App Router + TypeScript, Cache Components enabled |
 | Styling | Tailwind v4 (CSS-variable theme tokens) + @tailwindcss/typography (Phase 1); shadcn/ui primitives restyled |
 | Content | Metadata in `data/*.json`, bodies in `content/stories/<id>.mdx` |
-| Production writes | **GitHub-commit writer**: admin saves become one atomic commit via the GitHub API → Vercel redeploys |
+| Production writes | **GitHub-commit writer**: each save is one commit on `content/desk` + a pull request; the *Publish content* workflow checks it (content-only paths, validation, build) and merges it with a merge commit → Vercel redeploys. Nothing reaches `main` without a PR |
 | Deploy | **Vercel native Git integration**: preview per PR, production on `main` |
 | Runtime store | **Upstash Redis via Vercel Marketplace**, set up early: users, reader settings, later subscriptions |
 | Auth library | **Own session layer** (jose-signed cookie) + **arctic** for GitHub OAuth, instead of Auth.js (still beta in 2026) or Better Auth (needs a primary database). Everything behind `lib/auth` |
-| Branch protection | GitHub rules need Pro on private repos: squash-only merges + auto-delete branches set on the repo; committed `pre-push` hook blocks pushes to `main` |
+| Branch protection | GitHub rules need Pro on private repos: merge commits (squash also allowed), auto-delete merged branches; committed `pre-push` hook blocks direct and force pushes to `main` |
 | Login (initial) | Two buttons on `/login`: **"Enter as reader"** (simulated demo reader account) and **"Sign in as writer"**. In production the writer path is real auth (GitHub OAuth + `WRITER_EMAILS` allowlist) because writer sessions can commit to the repo; locally both may be simulated |
 | Repo | `wesely1996/once-upon-a-time` (private) |
 
@@ -84,5 +84,5 @@ Entitlements come from `User.subscription` (Stripe webhook → Redis, later).
 1. MDX pipeline, `/stories` + `/stories/[slug]`, links/backlinks, teaser gating, Vitest, `validate-content` ✅
 2. Reader UX: designed library + filters, atlas map, timeline, reading settings + themes, Playwright + axe ✅
 3. Auth (reader demo + writer), Redis user repo, account-synced reading settings, admin CRUD with fs writer ✅
-4. CI (`ci.yml`, `content-check.yml`), Vercel project + Upstash, GitHub-commit writer
+4. CI (`ci.yml`), publishing (`content-publish.yml` + GitHub writer), sitemap/robots/RSS, Vercel setup guide (`docs/DEPLOYMENT.md`) ✅
 5. Subscription readiness: policy, gated streaming body, premium UI

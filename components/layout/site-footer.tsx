@@ -30,6 +30,11 @@ export function SiteFooter() {
               Reading settings
             </Link>
           </li>
+          <li>
+            <a href="/feed.xml" className="hover:text-accent">
+              RSS feed
+            </a>
+          </li>
         </ul>
       </div>
     </footer>

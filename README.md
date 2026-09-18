@@ -14,7 +14,8 @@ publishes new stories from a web form. Nobody edits files or databases by hand.
 - **Library**: every story with its era, in-world date, region and reading time;
   filter by region (sub-regions included) and era, and sort by chronology, newest or title.
   Filters live in the URL, so any view can be shared.
-- **World map**: an atlas of Vermunt. Choose a region to see its tales.
+- **World map**: the author's map of Vermunt, with every nation clickable, and detail maps for
+  nations with provinces (Zarkatal). Choose a nation or province to see its tales.
 - **Timeline**: every era of the world, with its stories in order.
 - **Reading view**: typographic MDX rendering, links between stories with computed
   backlinks, and previous/next navigation through world chronology.
@@ -74,6 +75,7 @@ Without Upstash Redis configured, accounts live in memory and reset when the dev
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | End-to-end and accessibility tests (Playwright) against a production build. First run: `npx playwright install chromium` |
 | `npm run validate:content` | Check `data/` and `content/` for broken references and stale fields |
+| `npm run check:services` | Check sign-in settings and the Upstash connection in `.env.local` (never prints secrets) |
 
 ## Content
 
@@ -82,12 +84,13 @@ All content lives in the repository. The Writer's desk writes these files for yo
 ```
 data/
   stories.json      story metadata: title, slug, era/year, region, links, free/premium…
-  regions.json      regions of Vermunt (sub-regions via parentId)
+  regions.json      nations of Vermunt, and provinces via parentId
   timeline.json     the calendar and its eras
-  map.json          SVG shapes for the world map
+  maps.json         the maps: artwork + clickable areas (world map, and detail maps such as Zarkatal)
 content/stories/
   <story-id>.mdx    one body per story, named by its id (a ULID), not its slug
 public/covers/      cover images (optional)
+public/maps/        map artwork (WebP)
 ```
 
 To add a story by hand:
@@ -98,6 +101,21 @@ To add a story by hand:
    Kinds: `sequel`, `prequel`, `related`, `same-characters`, `mentions`. Backlinks appear automatically.
 4. Run `npm run validate:content`. It reports broken references, and the correct
    `wordCount` / `readingMinutes` if they're stale.
+
+### Maps
+
+Each map in `data/maps.json` is a picture plus clickable areas drawn over it, in the picture's own
+pixel coordinates:
+
+- `image`: the artwork in `public/maps/` (WebP keeps them small) and its width and height.
+- `regions`: for each nation or province, an SVG `path` (invisible; hovering shows the name) and
+  `labelAt`, where its name tag and story count appear.
+- A map with a `regionId` is a detail map of that region; it shows the region's provinces and gets
+  its own page (`/map/zarkatal`).
+
+To add a detail map for another nation: add its provinces to `regions.json` (with `parentId`),
+put the picture in `public/maps/`, and add an entry to `maps.json`. `npm run validate:content`
+checks every map: images exist, areas belong to the right map, and no region is left off.
 
 ## Project structure
 
@@ -112,6 +130,12 @@ scripts/              CLI tools (content validation)
 docs/ARCHITECTURE.md  full blueprint and decisions
 ```
 
+## Deployment
+
+The site runs on Vercel. The writer's desk on the live site publishes through GitHub: each save
+is a commit on `content/desk`, checked and merged into `main` by the *Publish content* workflow,
+then deployed. Setup and costs: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 Pages and components never read files directly. They go through `@/lib/content`,
 which sits on swappable storage adapters (local files today; GitHub commits in
 production; Google Sheets or a database later). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -122,14 +146,15 @@ production; Google Sheets or a database later). See [docs/ARCHITECTURE.md](docs/
 - [x] **Phase 1**: content pipeline, library and story pages, validation, tests
 - [x] **Phase 2**: reader experience: designed library, world map, timeline, reading settings & themes
 - [x] **Phase 3**: accounts (reader & writer), admin panel for writing stories
-- [ ] **Phase 4**: CI/CD, Vercel deployment, publishing from production via GitHub commits
+- [x] **Phase 4**: CI/CD, Vercel deployment, publishing from production via GitHub commits
 - [ ] **Phase 5**: groundwork for subscriptions (premium access, no payments yet)
 
 ## Contributing
 
 Branches are named `feat/*`, `fix/*`, `chore/*` or `content/*`. Commits follow
 [Conventional Commits](https://www.conventionalcommits.org). Changes land through pull requests,
-which are squash-merged.
+merged with a merge commit.
 
 `main` is protected by a local `pre-push` hook (`.githooks/`, installed by `npm install`) that
-refuses direct pushes. Emergency override: `ALLOW_MAIN_PUSH=1 git push`.
+refuses direct pushes and force pushes to it. (GitHub's server-side branch rules need a paid
+plan for private repositories.) Emergency override: `ALLOW_MAIN_PUSH=1 git push`.

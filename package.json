@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "validate:content": "tsx scripts/validate-content.ts",
     "test:e2e": "playwright test",
-    "prepare": "node scripts/setup-git-hooks.mjs"
+    "prepare": "node scripts/setup-git-hooks.mjs",
+    "check:services": "node scripts/check-services.mjs"
   },
   "dependencies": {
     "@mdx-js/mdx": "^3.1.1",

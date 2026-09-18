@@ -45,6 +45,16 @@ export default defineConfig({
       CONTENT_ROOT: path.resolve(".e2e-content"),
       AUTH_SECRET: "e2e-only-secret-that-is-at-least-32-characters",
       AUTH_ALLOW_DEV_WRITER: "1",
+      // Never touch real services from tests, even if .env.local configures them.
+      // (Next.js doesn't override variables that are already set, even to "".)
+      KV_REST_API_URL: "",
+      KV_REST_API_TOKEN: "",
+      UPSTASH_REDIS_REST_URL: "",
+      UPSTASH_REDIS_REST_TOKEN: "",
+      AUTH_GITHUB_ID: "",
+      AUTH_GITHUB_SECRET: "",
+      CONTENT_BACKEND: "fs",
+      GITHUB_CONTENT_TOKEN: "",
     },
   },
 });

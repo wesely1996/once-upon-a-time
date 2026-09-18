@@ -5,7 +5,7 @@ import { NotAWriter } from "@/components/admin/not-a-writer";
 import { StatusLabel } from "@/components/admin/status-label";
 import { StoryForm } from "@/components/admin/story-form";
 import { getWriterOrRedirect } from "@/lib/auth/viewer";
-import { getRegions, getStoryBody, getStoryById, getTimeline, listStories } from "@/lib/content";
+import { contentBackend, getDeskContent } from "@/lib/content/backend";
 
 export const metadata: Metadata = { title: "Edit story" };
 export const instant = false;
@@ -19,12 +19,13 @@ export default async function EditStoryPage({ params, searchParams }: PageProps<
   const { id } = await params;
   if (!(await getWriterOrRedirect(`/admin/stories/${id}/edit`))) return <NotAWriter />;
 
+  const desk = getDeskContent();
   const [story, body, stories, regions, timeline, query] = await Promise.all([
-    getStoryById(id),
-    getStoryBody(id),
-    listStories({ status: "any", sort: "title" }),
-    getRegions(),
-    getTimeline(),
+    desk.stories.getById(id),
+    desk.stories.getBody(id),
+    desk.stories.list({ status: "any", sort: "title" }),
+    desk.world.getRegions(),
+    desk.world.getTimeline(),
     searchParams,
   ]);
   if (!story) notFound();
@@ -48,7 +49,11 @@ export default async function EditStoryPage({ params, searchParams }: PageProps<
       {saved && (
         <p role="status" className="mb-8 border-l-4 border-accent bg-surface px-4 py-3">
           {saved}
-          {story.status === "published" ? " It's live in the library." : " Only writers can see it until it's published."}
+          {story.status !== "published"
+            ? " Only writers can see it until it's published."
+            : contentBackend() === "github"
+              ? " It will be live in the library in a few minutes, once checked and deployed."
+              : " It's live in the library."}
         </p>
       )}
       {/* Keyed by version so a saved story remounts the form with fresh values. */}

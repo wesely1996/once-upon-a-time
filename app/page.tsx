@@ -1,19 +1,21 @@
 import Link from "next/link";
 import { libraryHref } from "@/components/library/library-hrefs";
 import { WorldMap } from "@/components/map/world-map";
-import { getRegions, getTimeline, getWorldMap, listStories } from "@/lib/content";
+import { getMaps, getRegions, getTimeline, listStories } from "@/lib/content";
+import { worldMapOf } from "@/lib/content/maps";
 import { splitYear } from "@/lib/content/format";
 import { countStoriesByEra, countStoriesByRegion, formatEraSpan } from "@/lib/content/stats";
 import { siteConfig } from "@/lib/site";
 
 export default async function HomePage() {
-  const [stories, latest, regions, timeline, map] = await Promise.all([
+  const [stories, latest, regions, timeline, maps] = await Promise.all([
     listStories(),
     listStories({ sort: "newest" }),
     getRegions(),
     getTimeline(),
-    getWorldMap(),
+    getMaps(),
   ]);
+  const map = worldMapOf(maps);
   const regionById = new Map(regions.map((r) => [r.id, r]));
   const eraCounts = countStoriesByEra(stories, timeline);
   const hrefs = Object.fromEntries(regions.map((r) => [r.id, libraryHref({ regionIds: [r.id] })]));
@@ -24,18 +26,17 @@ export default async function HomePage() {
         <div className="lg:col-start-2">
           <h1 className="font-display text-5xl leading-[1.05] font-medium text-balance">Tales of {siteConfig.world}</h1>
           <p className="mt-5 text-lg leading-relaxed text-pretty">
-            Short stories from one world: dwarf-holds and burning wastes, fog-bound free cities and fading elven
-            courts. Every tale stands on its own, and many lead into one another.
+            Short stories from one world of empires, kingdoms, dukedoms and free federations. Every tale stands on its
+            own, and many lead into one another.
           </p>
-          <p className="mt-3 text-muted">Choose a region on the map to see the stories set there.</p>
+          <p className="mt-3 text-muted">Choose a nation on the map to see the stories set there.</p>
         </div>
         <WorldMap
-          id="home-map"
           map={map}
           regions={regions}
           hrefs={hrefs}
           counts={countStoriesByRegion(stories, regions)}
-          className="rounded-md border border-rule lg:col-start-1 lg:row-span-2 lg:row-start-1"
+          className="max-h-[85vh] rounded-md border border-rule lg:col-start-1 lg:row-span-2 lg:row-start-1"
         />
 
         <div className="lg:col-start-2">

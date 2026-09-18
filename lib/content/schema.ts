@@ -96,14 +96,29 @@ export const timelineFileSchema = z.object({
   eras: z.array(eraSchema),
 });
 
-export const worldMapFileSchema = z.object({
-  viewBox: z.string().regex(/^-?\d+ -?\d+ \d+ \d+$/),
-  backgroundImage: z.string().optional(),
+/**
+ * A map is the author's artwork plus clickable areas drawn over it, in the
+ * image's own pixel coordinates. The world map has no regionId; a detail map
+ * (e.g. Zarkatal's provinces) names the region it zooms into.
+ */
+export const regionMapSchema = z.object({
+  id: slugSchema,
+  title: z.string().min(1),
+  regionId: slugSchema.optional(),
+  image: z.object({
+    src: z.string().min(1),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+  }),
   regions: z.array(
     z.object({
       regionId: slugSchema,
+      /** Clickable area (SVG path). Invisible: the artwork shows the real borders. */
       path: z.string().min(1),
+      /** Where the region's name appears on hover, and its story count. */
       labelAt: z.tuple([z.number(), z.number()]),
     }),
   ),
 });
+
+export const mapsFileSchema = z.array(regionMapSchema);

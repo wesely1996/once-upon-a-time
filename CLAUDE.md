@@ -22,11 +22,13 @@ decisions: `docs/ARCHITECTURE.md`.
 - `npm run test:e2e` — Playwright (desktop + mobile + accounts/writer) + axe, against a fresh production
   build on :3100 reading a throwaway copy of the content (`.e2e-content/`). Keep workers low.
 - `npm run build` — production build; must stay green
+- `npm run check:services` — verifies AUTH_* / GitHub / Upstash config from .env.local without printing secrets
 
 ## Content model (file backend)
 - `data/stories.json` — story metadata array (one row per story, Sheets/DB-shaped)
 - `content/stories/<story-id>.mdx` — story body; filename is the ULID, never the slug
-- `data/regions.json`, `data/timeline.json` (eras), `data/map.json` (SVG region paths)
+- `data/regions.json` (25 nations; provinces via parentId), `data/timeline.json` (eras),
+  `data/maps.json` (author's map art in `public/maps/` + invisible clickable paths, image pixel coords)
 - Links between stories use `targetId` (ULID); backlinks are computed, never stored
 - `wordCount` / `readingMinutes` are derived — recompute on every body change
 
@@ -61,6 +63,10 @@ decisions: `docs/ARCHITECTURE.md`.
 - Writes: `app/admin/actions.ts` → `parseStoryForm` → `checkStoryMdx` → `getStoryWriter()`
   (`lib/content/writer.ts`) → `buildStory` + `checkStory` (`lib/content/write.ts`) → `updateTag`.
   New writer backends implement `StoryWriter` and reuse `buildStory`/`checkStory`.
+- Backends: `lib/content/backend.ts` picks fs or github (CONTENT_BACKEND). The desk reads through
+  `getDeskContent()` (uncached, newest incl. unpublished); public pages use the cached reads in
+  `lib/content/index.ts`. GitHub saves commit to `content/desk` + PR; `.github/workflows/content-publish.yml`
+  checks (content-only paths, validate, build) and merges. Setup: `docs/DEPLOYMENT.md`.
 - Next keeps visited pages alive but hidden (<Activity>): reset state that must not survive a
   successful action (see `StoryForm`), and use visibility-aware selectors in Playwright.
 - Never name a form field `id`, `action` or `method` (DOM clobbering of form properties).
@@ -78,12 +84,16 @@ decisions: `docs/ARCHITECTURE.md`.
   Write meta as plain phrases ("Set in Varrow, in the Age of Crowns").
 - Reading settings: `data-*` on <html>, set before paint by `lib/reader-settings/pre-paint-script.ts`
   (kept in sync with `dom.ts` by a test). Client state via `useReaderSettings()`.
-- The map (`components/map/world-map.tsx`) is a Server Component; regions are SVG links, hover/focus
-  in CSS. Geometry in `data/map.json` shares vertices between neighbouring regions.
+- Maps (`components/map/world-map.tsx`) are Server Components over the author's artwork: areas are
+  invisible SVG links (name tag on hover/focus, "N tales" markers). World map: traced nation shapes
+  with a colour wash; detail maps (`/map/[mapId]`): approximate province areas, no wash. Dense link
+  lists (map areas, region/era filters) use `prefetch={false}` to avoid server-render storms.
+- The region/era names were read off the author's calligraphic maps; some spellings are unconfirmed.
 
 ## Conventions
 - Conventional Commits (`feat(reader): …`, `fix(admin): …`, `content: …`, `chore: …`)
-- Branches: `feat/*`, `fix/*`, `chore/*`, `content/*`; PRs via `gh pr create`; squash merge only
-  (repo setting). Never push to `main`: `.githooks/pre-push` blocks it; don't bypass it.
+- Branches: `feat/*`, `fix/*`, `chore/*`, `content/*`; PRs via `gh pr create`; merged with a merge
+  commit (the owner's preference; squash is also enabled). Never push or force-push to `main`:
+  `.githooks/pre-push` blocks it; don't bypass it.
 - Aesthetic: calm, typographic, book-like. Serif-led reading, restrained colour.
   Use the `frontend-design` / `impeccable` skills for UI work.

@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { WorldMap } from "@/components/map/world-map";
 import { formatEraSpan } from "@/lib/content/stats";
-import type { Region, StoryQuery, Timeline, WorldMap as WorldMapData } from "@/lib/content";
+import type { Region, RegionMap, StoryQuery, Timeline } from "@/lib/content";
 import { libraryHref, toggleFilter } from "./library-hrefs";
 
 interface FilterSidebarProps {
   query: StoryQuery;
   regions: Region[];
   timeline: Timeline;
-  map: WorldMapData;
+  map: RegionMap;
   regionCounts: Record<string, number>;
   eraCounts: Record<string, number>;
 }
@@ -17,11 +17,13 @@ export function FilterSidebar({ query, regions, timeline, map, regionCounts, era
   const activeRegion = query.regionIds?.[0];
   const activeEra = query.eraIds?.[0];
   const regionHrefs = Object.fromEntries(regions.map((r) => [r.id, toggleFilter(query, "regionIds", r.id)]));
+  // A nation's provinces are listed only while it (or one of them) is chosen; 38 rows would bury the list.
+  const expanded = new Set<string>();
+  for (let id = activeRegion; id; id = regions.find((r) => r.id === id)?.parentId ?? undefined) expanded.add(id);
 
   return (
     <div className="space-y-8 text-[0.95rem]">
       <WorldMap
-        id="library-map"
         map={map}
         regions={regions}
         hrefs={regionHrefs}
@@ -34,12 +36,13 @@ export function FilterSidebar({ query, regions, timeline, map, regionCounts, era
           Regions
         </h2>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 lg:block lg:space-y-0.5">
-          {orderRegions(regions).map(({ region, depth }) => {
+          {orderRegions(regions, expanded).map(({ region, depth }) => {
             const active = activeRegion === region.id;
             return (
               <li key={region.id} className={depth > 0 ? "lg:pl-5" : undefined}>
                 <Link
                   href={regionHrefs[region.id]}
+                  prefetch={false}
                   aria-current={active ? "true" : undefined}
                   className={`group flex items-baseline gap-2 py-0.5 ${active ? "text-ink" : "text-muted hover:text-ink"}`}
                 >
@@ -72,6 +75,7 @@ export function FilterSidebar({ query, regions, timeline, map, regionCounts, era
                 <li key={era.id}>
                   <Link
                     href={toggleFilter(query, "eraIds", era.id)}
+                    prefetch={false}
                     aria-current={active ? "true" : undefined}
                     className={`block ${active ? "text-ink" : "text-muted hover:text-ink"}`}
                   >
@@ -145,13 +149,14 @@ export function FilterSidebar({ query, regions, timeline, map, regionCounts, era
   );
 }
 
-/** Parents followed by their children, depth-first, so sub-regions sit under their parent. */
-function orderRegions(regions: Region[]) {
+/** Nations alphabetically; an expanded nation is followed by its provinces. */
+function orderRegions(regions: Region[], expanded: Set<string>) {
   const result: { region: Region; depth: number }[] = [];
   const visit = (parentId: string | null, depth: number) => {
-    for (const region of regions.filter((r) => (r.parentId ?? null) === parentId)) {
+    const level = regions.filter((r) => (r.parentId ?? null) === parentId).sort((a, b) => a.name.localeCompare(b.name));
+    for (const region of level) {
       result.push({ region, depth });
-      visit(region.id, depth + 1);
+      if (expanded.has(region.id)) visit(region.id, depth + 1);
     }
   };
   visit(null, 0);

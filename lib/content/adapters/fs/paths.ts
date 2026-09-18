@@ -7,7 +7,7 @@ export function createContentPaths(root: string) {
     stories: path.join(root, "data", "stories.json"),
     regions: path.join(root, "data", "regions.json"),
     timeline: path.join(root, "data", "timeline.json"),
-    map: path.join(root, "data", "map.json"),
+    maps: path.join(root, "data", "maps.json"),
     storiesDir: path.join(root, "content", "stories"),
     storyBody: (id: string) => path.join(root, "content", "stories", `${id}.mdx`),
     coversDir: path.join(root, "public", "covers"),

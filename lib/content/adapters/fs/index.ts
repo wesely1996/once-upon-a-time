@@ -3,11 +3,11 @@ import type { z } from "zod";
 import type { Repositories, StoryRepository, WorldRepository } from "../../repository";
 import { applyStoryQuery } from "../../query";
 import {
+  mapsFileSchema,
   regionsFileSchema,
   storiesFileSchema,
   storyIdSchema,
   timelineFileSchema,
-  worldMapFileSchema,
 } from "../../schema";
 import { contentPaths, type ContentPaths } from "./paths";
 
@@ -28,7 +28,7 @@ export function createFsWorld(paths: ContentPaths): WorldRepository {
   return {
     getRegions: () => readJson(paths.regions, regionsFileSchema),
     getTimeline: () => readJson(paths.timeline, timelineFileSchema),
-    getMap: () => readJson(paths.map, worldMapFileSchema),
+    getMaps: () => readJson(paths.maps, mapsFileSchema),
   };
 }
 

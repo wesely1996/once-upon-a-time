@@ -1,50 +1,268 @@
 [
   {
-    "id": "pale-heights",
-    "slug": "pale-heights",
-    "name": "The Pale Heights",
-    "description": "A frozen crown of peaks and barrow-fields where the dead kings of the Elder Days are said to sleep lightly.",
+    "id": "acchak",
+    "slug": "acchak",
+    "name": "Kingdom of Acchak",
     "parentId": null,
-    "color": "#9fb3c8"
+    "color": "#b69f72"
   },
   {
-    "id": "sylvaran-wilds",
-    "slug": "sylvaran-wilds",
-    "name": "The Sylvaran Wilds",
-    "description": "Elder forest ruled by the fading elven courts. Roads bend here, and not always toward where you meant to go.",
+    "id": "adenber",
+    "slug": "adenber",
+    "name": "Adenber Kingdom",
     "parentId": null,
-    "color": "#7f9f6b"
+    "color": "#83b672"
   },
   {
-    "id": "ironmarch",
-    "slug": "ironmarch",
-    "name": "The Ironmarch",
-    "description": "Dwarf-holds and human border keeps along the Grimspine mountains. Powder, oaths, and grudges older than the Sundering.",
+    "id": "behemoth",
+    "slug": "behemoth",
+    "name": "Behemoth Kingdom",
     "parentId": null,
-    "color": "#a08a6c"
+    "color": "#91b672"
   },
   {
-    "id": "ashen-reach",
-    "slug": "ashen-reach",
-    "name": "The Ashen Reach",
-    "description": "Volcanic wastes under a burning sky, where warbands gather and something beneath the ash is listening.",
+    "id": "bloodfall",
+    "slug": "bloodfall",
+    "name": "Holy Bloodfall Empire",
     "parentId": null,
-    "color": "#b0705a"
+    "color": "#72b686"
   },
   {
-    "id": "saltcrown-coast",
-    "slug": "saltcrown-coast",
-    "name": "The Saltcrown Coast",
-    "description": "A chain of rich, quarrelsome harbour city-states bound together by trade, guild law, and mutual suspicion.",
+    "id": "danas",
+    "slug": "danas",
+    "name": "Dukedom of Danas",
     "parentId": null,
-    "color": "#6f93a8"
+    "color": "#72b68e"
   },
   {
-    "id": "varrow",
-    "slug": "varrow",
-    "name": "Varrow",
-    "description": "The Free City of lamps and fog, largest port of the Saltcrown Coast, governed by the Lamplighters' Guild.",
-    "parentId": "saltcrown-coast",
-    "color": "#c8a45a"
+    "id": "addis",
+    "slug": "addis",
+    "name": "Dukedom Addis",
+    "parentId": null,
+    "color": "#727db6"
+  },
+  {
+    "id": "ethernal-belua",
+    "slug": "ethernal-belua",
+    "name": "Ethernal Belua Empire",
+    "parentId": null,
+    "color": "#72abb6"
+  },
+  {
+    "id": "feras",
+    "slug": "feras",
+    "name": "Clan Federation of Feras",
+    "parentId": null,
+    "color": "#b67297"
+  },
+  {
+    "id": "volo",
+    "slug": "volo",
+    "name": "Freedom Union of Kingdoms Volo",
+    "parentId": null,
+    "color": "#9a72b6"
+  },
+  {
+    "id": "kabal",
+    "slug": "kabal",
+    "name": "Kabal Emirate",
+    "parentId": null,
+    "color": "#b072b6"
+  },
+  {
+    "id": "stabrilania",
+    "slug": "stabrilania",
+    "name": "United Kingdoms of Stabrilania",
+    "parentId": null,
+    "color": "#a272b6"
+  },
+  {
+    "id": "lika",
+    "slug": "lika",
+    "name": "Lika Kingdom",
+    "parentId": null,
+    "color": "#a8b672"
+  },
+  {
+    "id": "miridam",
+    "slug": "miridam",
+    "name": "Miridam Dukedom",
+    "parentId": null,
+    "color": "#72b69c"
+  },
+  {
+    "id": "nappy",
+    "slug": "nappy",
+    "name": "Nappy",
+    "parentId": null,
+    "color": "#72b677"
+  },
+  {
+    "id": "natumra",
+    "slug": "natumra",
+    "name": "Natumra",
+    "parentId": null,
+    "color": "#b6ae72"
+  },
+  {
+    "id": "pavnica",
+    "slug": "pavnica",
+    "name": "Pavnica",
+    "parentId": null,
+    "color": "#b67280"
+  },
+  {
+    "id": "petra",
+    "slug": "petra",
+    "name": "Petra Kingdom",
+    "parentId": null,
+    "color": "#7294b6"
+  },
+  {
+    "id": "rokappo",
+    "slug": "rokappo",
+    "name": "Rokappo Empire",
+    "parentId": null,
+    "color": "#7472b6"
+  },
+  {
+    "id": "sage-island",
+    "slug": "sage-island",
+    "name": "Sage Island",
+    "parentId": null,
+    "color": "#b6b672"
+  },
+  {
+    "id": "silka",
+    "slug": "silka",
+    "name": "Silka Trade Federation",
+    "parentId": null,
+    "color": "#b67a72"
+  },
+  {
+    "id": "sollanoo",
+    "slug": "sollanoo",
+    "name": "Kingdom of Sollanoo",
+    "parentId": null,
+    "color": "#8b72b6"
+  },
+  {
+    "id": "solstar",
+    "slug": "solstar",
+    "name": "Solstar Kingdom",
+    "parentId": null,
+    "color": "#72b6b3"
+  },
+  {
+    "id": "ecclesia",
+    "slug": "ecclesia",
+    "name": "United States of Ecclesia",
+    "parentId": null,
+    "color": "#b67272"
+  },
+  {
+    "id": "manaxa",
+    "slug": "manaxa",
+    "name": "Witch Kingdom Manaxa",
+    "parentId": null,
+    "color": "#b672a5"
+  },
+  {
+    "id": "zarkatal",
+    "slug": "zarkatal",
+    "name": "Zarkatal",
+    "parentId": null,
+    "color": "#b68872"
+  },
+  {
+    "id": "zarkatal-province",
+    "slug": "zarkatal-province",
+    "name": "Zarkatal Province",
+    "parentId": "zarkatal",
+    "color": "#9f7856"
+  },
+  {
+    "id": "fillxer",
+    "slug": "fillxer",
+    "name": "Fillxer",
+    "parentId": "zarkatal",
+    "color": "#ad9267"
+  },
+  {
+    "id": "hannover",
+    "slug": "hannover",
+    "name": "Hannover",
+    "parentId": "zarkatal",
+    "color": "#b8a97a"
+  },
+  {
+    "id": "pfosia",
+    "slug": "pfosia",
+    "name": "Pfösia",
+    "parentId": "zarkatal",
+    "color": "#c2be8e"
+  },
+  {
+    "id": "tribaren",
+    "slug": "tribaren",
+    "name": "Tribaren",
+    "parentId": "zarkatal",
+    "color": "#9a9f56"
+  },
+  {
+    "id": "hocuitgang",
+    "slug": "hocuitgang",
+    "name": "Höcuitgang",
+    "parentId": "zarkatal",
+    "color": "#9ead67"
+  },
+  {
+    "id": "hulax",
+    "slug": "hulax",
+    "name": "Hülax",
+    "parentId": "zarkatal",
+    "color": "#a1b87a"
+  },
+  {
+    "id": "europenburg",
+    "slug": "europenburg",
+    "name": "Europenburg",
+    "parentId": "zarkatal",
+    "color": "#a7c28e"
+  },
+  {
+    "id": "thoris",
+    "slug": "thoris",
+    "name": "Thoris",
+    "parentId": "zarkatal",
+    "color": "#6e9f56"
+  },
+  {
+    "id": "darkitopee",
+    "slug": "darkitopee",
+    "name": "Darkitopee",
+    "parentId": "zarkatal",
+    "color": "#73ad67"
+  },
+  {
+    "id": "southern-khotor",
+    "slug": "southern-khotor",
+    "name": "Southern Khotor",
+    "parentId": "zarkatal",
+    "color": "#7cb87a"
+  },
+  {
+    "id": "graccen",
+    "slug": "graccen",
+    "name": "Graccen",
+    "parentId": "zarkatal",
+    "color": "#8ec294"
+  },
+  {
+    "id": "eastern-khotor",
+    "slug": "eastern-khotor",
+    "name": "Eastern Khotor",
+    "parentId": "zarkatal",
+    "color": "#569f69"
   }
 ]

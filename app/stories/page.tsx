@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { CatalogueCard } from "@/components/library/catalogue-card";
 import { FilterSidebar } from "@/components/library/filter-sidebar";
 import { libraryHref } from "@/components/library/library-hrefs";
-import { getRegions, getTimeline, getWorldMap, listStories, type Region, type StoryQuery, type Timeline } from "@/lib/content";
+import { getMaps, getRegions, getTimeline, listStories, type Region, type StoryQuery, type Timeline } from "@/lib/content";
+import { worldMapOf } from "@/lib/content/maps";
 import { splitYear } from "@/lib/content/format";
 import { parseLibrarySearchParams } from "@/lib/content/search-params";
 import { countStoriesByEra, countStoriesByRegion } from "@/lib/content/stats";
@@ -35,13 +36,14 @@ export default function LibraryPage({ searchParams }: PageProps<"/stories">) {
 
 async function FilteredLibrary({ searchParams }: Pick<PageProps<"/stories">, "searchParams">) {
   const query = parseLibrarySearchParams(await searchParams);
-  const [stories, all, regions, timeline, map] = await Promise.all([
+  const [stories, all, regions, timeline, maps] = await Promise.all([
     listStories(query),
     listStories(),
     getRegions(),
     getTimeline(),
-    getWorldMap(),
+    getMaps(),
   ]);
+  const map = worldMapOf(maps);
   const filtered = Boolean(query.regionIds || query.eraIds || query.yearFrom !== undefined || query.yearTo !== undefined);
 
   return (

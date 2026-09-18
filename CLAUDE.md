@@ -27,7 +27,8 @@ decisions: `docs/ARCHITECTURE.md`.
 ## Content model (file backend)
 - `data/stories.json` — story metadata array (one row per story, Sheets/DB-shaped)
 - `content/stories/<story-id>.mdx` — story body; filename is the ULID, never the slug
-- `data/regions.json`, `data/timeline.json` (eras), `data/map.json` (SVG region paths)
+- `data/regions.json` (25 nations; provinces via parentId), `data/timeline.json` (eras),
+  `data/maps.json` (author's map art in `public/maps/` + invisible clickable paths, image pixel coords)
 - Links between stories use `targetId` (ULID); backlinks are computed, never stored
 - `wordCount` / `readingMinutes` are derived — recompute on every body change
 
@@ -83,8 +84,11 @@ decisions: `docs/ARCHITECTURE.md`.
   Write meta as plain phrases ("Set in Varrow, in the Age of Crowns").
 - Reading settings: `data-*` on <html>, set before paint by `lib/reader-settings/pre-paint-script.ts`
   (kept in sync with `dom.ts` by a test). Client state via `useReaderSettings()`.
-- The map (`components/map/world-map.tsx`) is a Server Component; regions are SVG links, hover/focus
-  in CSS. Geometry in `data/map.json` shares vertices between neighbouring regions.
+- Maps (`components/map/world-map.tsx`) are Server Components over the author's artwork: areas are
+  invisible SVG links (name tag on hover/focus, "N tales" markers). World map: traced nation shapes
+  with a colour wash; detail maps (`/map/[mapId]`): approximate province areas, no wash. Dense link
+  lists (map areas, region/era filters) use `prefetch={false}` to avoid server-render storms.
+- The region/era names were read off the author's calligraphic maps; some spellings are unconfirmed.
 
 ## Conventions
 - Conventional Commits (`feat(reader): …`, `fix(admin): …`, `content: …`, `chore: …`)

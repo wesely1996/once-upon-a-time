@@ -10,7 +10,7 @@ import type {
   storyStatusSchema,
   timelineFileSchema,
   timelinePositionSchema,
-  worldMapFileSchema,
+  regionMapSchema,
 } from "./schema";
 
 export type AccessLevel = z.infer<typeof accessLevelSchema>;
@@ -23,7 +23,7 @@ export type Story = z.infer<typeof storySchema>;
 export type Region = z.infer<typeof regionSchema>;
 export type Era = z.infer<typeof eraSchema>;
 export type Timeline = z.infer<typeof timelineFileSchema>;
-export type WorldMap = z.infer<typeof worldMapFileSchema>;
+export type RegionMap = z.infer<typeof regionMapSchema>;
 
 export interface StoryWithBody extends Story {
   body: string;

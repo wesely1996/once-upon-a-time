@@ -14,7 +14,8 @@ publishes new stories from a web form. Nobody edits files or databases by hand.
 - **Library**: every story with its era, in-world date, region and reading time;
   filter by region (sub-regions included) and era, and sort by chronology, newest or title.
   Filters live in the URL, so any view can be shared.
-- **World map**: an atlas of Vermunt. Choose a region to see its tales.
+- **World map**: the author's map of Vermunt, with every nation clickable, and detail maps for
+  nations with provinces (Zarkatal). Choose a nation or province to see its tales.
 - **Timeline**: every era of the world, with its stories in order.
 - **Reading view**: typographic MDX rendering, links between stories with computed
   backlinks, and previous/next navigation through world chronology.
@@ -83,12 +84,13 @@ All content lives in the repository. The Writer's desk writes these files for yo
 ```
 data/
   stories.json      story metadata: title, slug, era/year, region, links, free/premium…
-  regions.json      regions of Vermunt (sub-regions via parentId)
+  regions.json      nations of Vermunt, and provinces via parentId
   timeline.json     the calendar and its eras
-  map.json          SVG shapes for the world map
+  maps.json         the maps: artwork + clickable areas (world map, and detail maps such as Zarkatal)
 content/stories/
   <story-id>.mdx    one body per story, named by its id (a ULID), not its slug
 public/covers/      cover images (optional)
+public/maps/        map artwork (WebP)
 ```
 
 To add a story by hand:
@@ -99,6 +101,21 @@ To add a story by hand:
    Kinds: `sequel`, `prequel`, `related`, `same-characters`, `mentions`. Backlinks appear automatically.
 4. Run `npm run validate:content`. It reports broken references, and the correct
    `wordCount` / `readingMinutes` if they're stale.
+
+### Maps
+
+Each map in `data/maps.json` is a picture plus clickable areas drawn over it, in the picture's own
+pixel coordinates:
+
+- `image`: the artwork in `public/maps/` (WebP keeps them small) and its width and height.
+- `regions`: for each nation or province, an SVG `path` (invisible; hovering shows the name) and
+  `labelAt`, where its name tag and story count appear.
+- A map with a `regionId` is a detail map of that region; it shows the region's provinces and gets
+  its own page (`/map/zarkatal`).
+
+To add a detail map for another nation: add its provinces to `regions.json` (with `parentId`),
+put the picture in `public/maps/`, and add an entry to `maps.json`. `npm run validate:content`
+checks every map: images exist, areas belong to the right map, and no region is left off.
 
 ## Project structure
 

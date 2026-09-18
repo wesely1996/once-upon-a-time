@@ -16,7 +16,9 @@ decisions: `docs/ARCHITECTURE.md`.
 
 ## Commands
 - `npm run dev` — dev server on :3000
-- `npm run check` — lint + typecheck (run before every commit)
+- `npm run check` — lint + typecheck + tests + content validation (run before every commit)
+- `npm test` — Vitest (pure logic in `lib/**/*.test.ts`)
+- `npm run validate:content` — cross-checks data/*.json and content/stories/*.mdx
 - `npm run build` — production build; must stay green
 
 ## Content model (file backend)
@@ -37,6 +39,10 @@ decisions: `docs/ARCHITECTURE.md`.
 - Every Server Action re-checks auth (`requireWriter()`); layouts are not a security boundary.
 - Premium gating is decided only in `lib/auth/policy.ts` (`canReadFull`), on the server.
   Premium body text must never be sent to a viewer who can't read it.
+- Story bodies render server-side via `lib/mdx/render.tsx` (`@mdx-js/mdx` evaluate, GFM, smartypants).
+  MDX components live in `lib/mdx/components.tsx`.
+- `/stories/[slug]` prerenders every published slug and sets `instant = false` so unknown
+  slugs return a real 404. `/stories` streams its URL-dependent list inside `<Suspense>`.
 - Reader settings: localStorage + pre-paint inline script for everyone; synced to
   Redis for signed-in users. Keep pages static — don't read cookies in layouts.
 

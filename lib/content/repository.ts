@@ -1,4 +1,5 @@
-import type { Region, Story, StoryQuery, Timeline, WorldMap } from "./types";
+import type { CoverImage, Region, Story, StoryQuery, Timeline, WorldMap } from "./types";
+import type { StoryDraft } from "./write";
 
 /**
  * Backend contracts. The app talks only to these interfaces (via ./index.ts);
@@ -12,13 +13,25 @@ export interface StoryRepository {
   getBySlug(slug: string): Promise<Story | null>;
   /** Body is fetched separately so premium gating can withhold it. */
   getBody(id: string): Promise<string | null>;
-  // Write methods (create/update/archive) arrive in Phase 3.
 }
 
 export interface WorldRepository {
   getRegions(): Promise<Region[]>;
   getTimeline(): Promise<Timeline>;
   getMap(): Promise<WorldMap>;
+}
+
+/**
+ * Writes. Implementations must validate with checkStory() and be all-or-nothing:
+ * the fs writer writes the body before the index; the GitHub writer (Phase 4)
+ * makes one commit. Archiving is a status change, never a delete.
+ */
+export interface StoryWriter {
+  create(id: string, draft: StoryDraft, body: string): Promise<Story>;
+  /** Fails with StoryConflictError if the story changed since `expectedUpdatedAt`. */
+  update(id: string, draft: StoryDraft, body: string, expectedUpdatedAt: string): Promise<Story>;
+  /** Stores a cover image and returns its public reference (alt text is added by the caller). */
+  saveCover(storyId: string, image: { bytes: Uint8Array; extension: string; width: number; height: number }): Promise<Omit<CoverImage, "alt">>;
 }
 
 export interface Repositories {

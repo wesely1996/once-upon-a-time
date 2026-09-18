@@ -183,60 +183,79 @@ body {
 }
 
 /* ------------------------------------------------------------------------
-   World map (components/map/world-map.tsx)
+   Region maps (components/map/world-map.tsx): the author's artwork with
+   invisible clickable areas, name tags and tale markers on top.
    ------------------------------------------------------------------------ */
 
-.world-map .map-region path {
-  fill: color-mix(in oklab, var(--region) 32%, var(--bg));
-  stroke: var(--land-stroke);
-  stroke-width: 1.25;
-  stroke-linejoin: round;
-  transition: fill 160ms ease-out;
+.region-map .map-art {
+  transition: filter 200ms ease-out;
 }
 
-.world-map a.map-region {
+/* The parchment artwork would glare on the night theme. */
+[data-theme="night"] .region-map .map-art {
+  filter: brightness(0.78) contrast(1.05) saturate(0.85);
+}
+
+.region-map .map-area path {
+  fill: transparent;
+  stroke: none;
+}
+
+.region-map a.map-area {
   cursor: pointer;
   outline: none;
 }
 
-.world-map a.map-region:hover path,
-.world-map a.map-region:focus-visible path {
-  fill: color-mix(in oklab, var(--region) 58%, var(--bg));
+/* A soft wash of the region's colour, so the choice is visible without redrawing borders. */
+.region-map a.map-area:hover path,
+.region-map a.map-area[aria-current] path {
+  fill: color-mix(in oklab, var(--region) 30%, transparent);
+  mix-blend-mode: multiply;
 }
 
-.world-map a.map-region:focus-visible path {
+.region-map.no-wash a.map-area:hover path,
+.region-map.no-wash a.map-area[aria-current] path {
+  fill: transparent;
+}
+
+.region-map a.map-area:focus-visible path {
+  fill: color-mix(in oklab, var(--region) 30%, transparent);
   stroke: var(--accent);
-  stroke-width: 3;
+  stroke-width: calc(var(--map-type) * 0.18);
+  stroke-dasharray: calc(var(--map-type) * 0.5) calc(var(--map-type) * 0.35);
 }
 
-.world-map a.map-region[aria-current] path {
-  fill: color-mix(in oklab, var(--region) 66%, var(--bg));
+.region-map .map-tag {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-out;
+}
+
+.region-map a.map-area:hover .map-tag,
+.region-map a.map-area:focus-visible .map-tag,
+.region-map a.map-area[aria-current] .map-tag {
+  opacity: 1;
+}
+
+.region-map .map-tag rect {
+  fill: var(--surface);
   stroke: var(--text);
-  stroke-width: 2;
+  stroke-width: calc(var(--map-type) * 0.08);
 }
 
-.world-map .map-label {
-  font-family: var(--font-atlas);
-  letter-spacing: 0.16em;
+.region-map .map-tag text {
+  font-family: var(--font-display);
+  font-weight: 500;
   fill: var(--text);
-  paint-order: stroke;
-  stroke: color-mix(in oklab, var(--bg) 70%, transparent);
-  stroke-width: 5px;
-  stroke-linejoin: round;
 }
 
-.world-map .map-count {
+.region-map .map-marker rect {
+  fill: var(--accent);
+}
+
+.region-map .map-marker text {
   font-family: var(--font-sans);
-  font-style: italic;
-  fill: var(--muted);
-  paint-order: stroke;
-  stroke: color-mix(in oklab, var(--bg) 70%, transparent);
-  stroke-width: 4px;
+  font-weight: 500;
+  fill: var(--bg);
 }
 
-/* On phones the map renders too small for counts; the region lists carry them. */
-@media (max-width: 40rem) {
-  .world-map .map-count {
-    display: none;
-  }
-}

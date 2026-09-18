@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { prePaintScript } from "@/lib/reader-settings/pre-paint-script";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, siteUrl } from "@/lib/site";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: `${siteConfig.name}: tales of ${siteConfig.world}`, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
+  metadataBase: new URL(siteUrl()),
+  alternates: { types: { "application/rss+xml": "/feed.xml" } },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

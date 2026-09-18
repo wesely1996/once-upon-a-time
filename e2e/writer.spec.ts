@@ -18,7 +18,7 @@ async function fillStory(page: Page, { title, year = "1246", eraId = "age-of-cro
   );
   await form.getByLabel("Era").selectOption(eraId);
   await form.getByLabel(/^Year/).fill(year);
-  await form.getByLabel("Region").selectOption("varrow");
+  await form.getByLabel("Region").selectOption("silka");
   return form;
 }
 
@@ -31,7 +31,7 @@ test("a writer publishes a story, and readers see it at once", async ({ page, br
   await form.getByRole("button", { name: "Save draft" }).click();
   await expect(form.getByText("The Sundering runs from 0 AS to 112 AS")).toBeVisible();
   await expect(form.getByLabel("Era")).toHaveValue("the-sundering");
-  await expect(form.getByLabel("Region")).toHaveValue("varrow");
+  await expect(form.getByLabel("Region")).toHaveValue("silka");
   await expect(form.getByLabel("Story", { exact: true })).toHaveValue(/jar of salt/);
 
   await form.getByLabel("Era").selectOption("age-of-crowns");

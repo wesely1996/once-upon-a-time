@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { makeStory } from "@/lib/content/test-fixtures";
+import type { Entitlement, Role, Viewer } from "@/lib/users/types";
+import { canReadFull } from "./policy";
+
+const user = (role: Role, entitlements: Entitlement[] = []): Viewer => ({
+  kind: "user",
+  user: { id: "u1", email: "u@example.com", role, createdAt: "2026-01-01T00:00:00.000Z" },
+  entitlements: new Set(entitlements),
+});
+
+describe("canReadFull", () => {
+  const free = makeStory({ access: "free" });
+  const premium = makeStory({ access: "premium" });
+
+  it.each([
+    ["anonymous", { kind: "anonymous" } as Viewer, true, false],
+    ["reader", user("reader"), true, false],
+    ["subscriber", user("reader", ["read:premium"]), true, true],
+    ["writer", user("writer"), true, true],
+  ])("%s → free: %s, premium: %s", (_, viewer, canFree, canPremium) => {
+    expect(canReadFull(free, viewer)).toBe(canFree);
+    expect(canReadFull(premium, viewer)).toBe(canPremium);
+  });
+});

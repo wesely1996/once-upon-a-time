@@ -79,7 +79,7 @@ Entitlements come from `User.subscription` (Stripe webhook → Redis, later).
 ## Phases
 
 0. Scaffolding, content layer, seed data, repo ✅
-1. MDX pipeline, `/stories` + `/stories/[slug]`, query tests (Vitest), `validate-content`
+1. MDX pipeline, `/stories` + `/stories/[slug]`, links/backlinks, teaser gating, Vitest, `validate-content` ✅
 2. Reader UX: filters, map, timeline, reading settings + themes, design pass, Playwright
 3. Auth (reader demo + writer), Redis user repo, admin CRUD with fs writer
 4. CI (`ci.yml`, `content-check.yml`), Vercel project + Upstash, GitHub-commit writer

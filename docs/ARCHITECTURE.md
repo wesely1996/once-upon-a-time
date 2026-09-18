@@ -28,7 +28,7 @@ lib/content/adapters/       fs (now) · github writer (Phase 4) · sheets/db (fu
 lib/auth    policy.ts → canReadFull(story, viewer)        (Phase 3/5)
 lib/users   User, Viewer, Entitlement, UserRepository     (Redis impl, Phase 3)
 lib/kv      Upstash Redis client (null when unconfigured)
-lib/reader-settings  schema + defaults (Phase 2 UI)
+lib/reader-settings  schema, options, pre-paint script, client store
 ```
 
 ## Folder structure (target)
@@ -80,7 +80,7 @@ Entitlements come from `User.subscription` (Stripe webhook → Redis, later).
 
 0. Scaffolding, content layer, seed data, repo ✅
 1. MDX pipeline, `/stories` + `/stories/[slug]`, links/backlinks, teaser gating, Vitest, `validate-content` ✅
-2. Reader UX: filters, map, timeline, reading settings + themes, design pass, Playwright
+2. Reader UX: designed library + filters, atlas map, timeline, reading settings + themes, Playwright + axe ✅
 3. Auth (reader demo + writer), Redis user repo, admin CRUD with fs writer
 4. CI (`ci.yml`, `content-check.yml`), Vercel project + Upstash, GitHub-commit writer
 5. Subscription readiness: policy, gated streaming body, premium UI

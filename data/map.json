@@ -1,11 +1,53 @@
 {
   "viewBox": "0 0 1000 700",
   "regions": [
-    { "regionId": "pale-heights", "path": "M60 40 L940 40 L920 170 L700 200 L480 160 L260 190 L80 160 Z", "labelAt": [500, 110] },
-    { "regionId": "sylvaran-wilds", "path": "M80 160 L260 190 L480 160 L440 250 L470 360 L300 440 L110 400 Z", "labelAt": [270, 300] },
-    { "regionId": "ironmarch", "path": "M480 160 L700 200 L760 360 L620 420 L470 360 L440 250 Z", "labelAt": [590, 290] },
-    { "regionId": "ashen-reach", "path": "M700 200 L920 170 L950 480 L780 520 L620 420 L760 360 Z", "labelAt": [830, 350] },
-    { "regionId": "saltcrown-coast", "path": "M110 400 L300 440 L470 360 L620 420 L780 520 L700 640 L380 660 L140 580 Z", "labelAt": [330, 520] },
-    { "regionId": "varrow", "path": "M430 560 L500 545 L520 600 L450 620 Z", "labelAt": [475, 585] }
+    {
+      "regionId": "pale-heights",
+      "path": "M120 244 L92 196 L150 150 L206 162 L250 98 L330 120 L400 80 L470 114 L548 66 L612 94 L700 70 L770 120 L842 108 L884 170 L918 236 L698 214 L470 196 L258 214 Z",
+      "labelAt": [
+        520,
+        156
+      ]
+    },
+    {
+      "regionId": "sylvaran-wilds",
+      "path": "M120 244 L258 214 L470 196 L430 364 L304 472 L216 576 L168 562 L120 488 L66 444 L94 402 L84 356 L130 302 Z",
+      "labelAt": [
+        258,
+        344
+      ]
+    },
+    {
+      "regionId": "ironmarch",
+      "path": "M470 196 L698 214 L748 304 L690 404 L430 364 Z",
+      "labelAt": [
+        586,
+        300
+      ]
+    },
+    {
+      "regionId": "ashen-reach",
+      "path": "M698 214 L918 236 L880 282 L904 332 L956 390 L930 432 L884 452 L902 510 L846 548 L690 404 L748 304 Z",
+      "labelAt": [
+        812,
+        384
+      ]
+    },
+    {
+      "regionId": "saltcrown-coast",
+      "path": "M430 364 L690 404 L846 548 L792 560 L742 622 L682 598 L606 596 L522 628 L428 606 L380 642 L322 616 L270 642 L216 576 L304 472 Z",
+      "labelAt": [
+        556,
+        488
+      ]
+    },
+    {
+      "regionId": "varrow",
+      "path": "M478 588 L538 572 L566 598 L522 628 L428 606 Z",
+      "labelAt": [
+        502,
+        672
+      ]
+    }
   ]
 }

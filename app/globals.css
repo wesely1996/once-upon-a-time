@@ -1,55 +1,242 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Theme tokens. Themes switch via [data-theme] on <html>; Phase 2 adds the
-   reader settings panel and a pre-paint script that sets it. */
+/* ------------------------------------------------------------------------
+   Themes — "iron-gall and verdigris".
+   Set on <html data-theme> by the pre-paint script (lib/reader-settings).
+   Contrast is enforced by lib/reader-settings/contrast.test.ts, which reads
+   this file: keep one declaration per line inside each theme block.
+   ------------------------------------------------------------------------ */
+
 :root,
 [data-theme="paper"] {
-  color-scheme: light;
-  --bg: #f7f3ec;
-  --surface: #fffdf8;
-  --text: #2b2620;
-  --muted: #6f665a;
-  --accent: #8a4b2a;
-  --border: #e4dccf;
+  --bg: #eceee8;
+  --surface: #f6f7f3;
+  --text: #1e2a30;
+  --muted: #56625f;
+  --accent: #2e6b62;
+  --rule: #c8cec6;
+  --rubric: #9e3328;
+  --sea: #dfe5e0;
+  --land-stroke: #93a09a;
+}
+
+[data-theme="sepia"] {
+  --bg: #f1e7d2;
+  --surface: #f8f1e2;
+  --text: #3a2e22;
+  --muted: #65563f;
+  --accent: #3b6559;
+  --rule: #dccdb0;
+  --rubric: #8e3a22;
+  --sea: #e6dcc3;
+  --land-stroke: #a8977a;
 }
 
 [data-theme="night"] {
-  color-scheme: dark;
-  --bg: #16181c;
-  --surface: #1e2126;
-  --text: #e6e1d8;
-  --muted: #a39d92;
-  --accent: #d9a36c;
-  --border: #2e3239;
+  --bg: #131a20;
+  --surface: #19222a;
+  --text: #e3dac6;
+  --muted: #9da59f;
+  --accent: #86bfb0;
+  --rule: #2d3841;
+  --rubric: #de8a76;
+  --sea: #10161b;
+  --land-stroke: #4a5a62;
 }
+
+/* ------------------------------------------------------------------------
+   Reading settings → CSS variables. Values mirror
+   lib/reader-settings/options.ts. Defaults on :root cover no-JS visitors.
+   ------------------------------------------------------------------------ */
+
+:root {
+  --reading-font: var(--font-literata);
+  --reading-size: 19px;
+  --reading-leading: 1.7;
+  --reading-measure: 66ch;
+  --reading-align: left;
+}
+
+[data-font="literata"] { --reading-font: var(--font-literata); }
+[data-font="source-serif"] { --reading-font: var(--font-source-serif); }
+[data-font="eb-garamond"] { --reading-font: var(--font-eb-garamond); }
+[data-font="atkinson"] { --reading-font: var(--font-atkinson); }
+
+[data-size="1"] { --reading-size: 16px; }
+[data-size="2"] { --reading-size: 17.5px; }
+[data-size="3"] { --reading-size: 19px; }
+[data-size="4"] { --reading-size: 21px; }
+[data-size="5"] { --reading-size: 23.5px; }
+[data-size="6"] { --reading-size: 26px; }
+
+[data-leading="snug"] { --reading-leading: 1.45; }
+[data-leading="normal"] { --reading-leading: 1.55; }
+[data-leading="relaxed"] { --reading-leading: 1.7; }
+[data-leading="loose"] { --reading-leading: 1.9; }
+
+[data-margins="narrow"] { --reading-measure: 74ch; }
+[data-margins="normal"] { --reading-measure: 66ch; }
+[data-margins="wide"] { --reading-measure: 56ch; }
+
+[data-align="left"] { --reading-align: left; }
+[data-align="justify"] { --reading-align: justify; }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
-  --color-text: var(--text);
+  --color-ink: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --color-border: var(--border);
-  --font-serif: var(--font-literata), Georgia, serif;
+  --color-rule: var(--rule);
+  --color-rubric: var(--rubric);
+  --color-sea: var(--sea);
+  --font-display: var(--font-alegreya), Georgia, serif;
+  --font-sans: var(--font-alegreya-sans), system-ui, sans-serif;
+  --font-atlas: var(--font-alegreya-sc), var(--font-alegreya), Georgia, serif;
+  --font-reading: var(--reading-font), Georgia, serif;
+}
+
+/* ------------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------------ */
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
 }
 
-/* Story body typography, wired to the active theme. Phase 2 layers the
-   reader settings (font, size, leading, measure) on top of these. */
-.prose-story {
+::selection {
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* In-world years read as old-style figures, like dates in a chronicle. */
+.years {
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+
+/* ------------------------------------------------------------------------
+   Story body
+   ------------------------------------------------------------------------ */
+
+.story-body {
   --tw-prose-body: var(--text);
   --tw-prose-headings: var(--text);
   --tw-prose-links: var(--accent);
   --tw-prose-bold: var(--text);
   --tw-prose-quotes: var(--muted);
-  --tw-prose-quote-borders: var(--border);
-  --tw-prose-hr: var(--border);
+  --tw-prose-quote-borders: var(--rule);
+  --tw-prose-hr: var(--rule);
+  --tw-prose-bullets: var(--muted);
+  --tw-prose-counters: var(--muted);
   max-width: none;
-  font-size: 1.1875rem;
-  line-height: 1.65;
+  font-family: var(--font-reading);
+  font-size: var(--reading-size);
+  line-height: var(--reading-leading);
+  text-align: var(--reading-align);
+  hyphens: auto;
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* Book convention: paragraphs follow each other without gaps; every one
+   after the first is indented instead. */
+.story-body :where(p) {
+  margin-block: 0;
+}
+
+.story-body :where(p + p) {
+  text-indent: 1.4em;
+}
+
+/* The one flourish: a rubricated initial opens every story. */
+.story-body > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--rubric);
+  font-size: 3.6em;
+  line-height: 0.82;
+  padding: 0.06em 0.08em 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   World map (components/map/world-map.tsx)
+   ------------------------------------------------------------------------ */
+
+.world-map .map-region path {
+  fill: color-mix(in oklab, var(--region) 32%, var(--bg));
+  stroke: var(--land-stroke);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  transition: fill 160ms ease-out;
+}
+
+.world-map a.map-region {
+  cursor: pointer;
+  outline: none;
+}
+
+.world-map a.map-region:hover path,
+.world-map a.map-region:focus-visible path {
+  fill: color-mix(in oklab, var(--region) 58%, var(--bg));
+}
+
+.world-map a.map-region:focus-visible path {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.world-map a.map-region[aria-current] path {
+  fill: color-mix(in oklab, var(--region) 66%, var(--bg));
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.world-map .map-label {
+  font-family: var(--font-atlas);
+  letter-spacing: 0.16em;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: color-mix(in oklab, var(--bg) 70%, transparent);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.world-map .map-count {
+  font-family: var(--font-sans);
+  font-style: italic;
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: color-mix(in oklab, var(--bg) 70%, transparent);
+  stroke-width: 4px;
+}
+
+/* On phones the map renders too small for counts; the region lists carry them. */
+@media (max-width: 40rem) {
+  .world-map .map-count {
+    display: none;
+  }
 }

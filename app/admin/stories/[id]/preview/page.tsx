@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { NotAWriter } from "@/components/admin/not-a-writer";
+import { StoryView } from "@/components/reader/story-view";
+import { getWriterOrRedirect } from "@/lib/auth/viewer";
+import { getRegions, getStoryBody, getStoryById, getTimeline, listStories } from "@/lib/content";
+
+export const metadata: Metadata = { title: "Preview" };
+export const instant = false;
+
+/** The story exactly as readers will see it, including drafts. Writers only. */
+export default async function PreviewStoryPage({ params }: PageProps<"/admin/stories/[id]/preview">) {
+  const { id } = await params;
+  if (!(await getWriterOrRedirect(`/admin/stories/${id}/preview`))) return <NotAWriter />;
+
+  const [story, body, published, regions, timeline] = await Promise.all([
+    getStoryById(id),
+    getStoryBody(id),
+    listStories(),
+    getRegions(),
+    getTimeline(),
+  ]);
+  if (!story || body === null) notFound();
+
+  const notice = (
+    <p role="status" className="border-l-4 border-accent bg-surface px-4 py-3 text-base">
+      {story.status === "published" ? "Preview of a published story." : `Preview of a ${story.status} story. Readers can't see it.`}{" "}
+      {story.access === "premium" && "Members will see the full text; others see the first paragraphs. "}
+      <Link href={`/admin/stories/${story.id}/edit`} className="text-accent underline underline-offset-4">
+        Back to editing
+      </Link>
+    </p>
+  );
+
+  return (
+    <div className="-mx-4 -my-10 sm:-mx-6">
+      <StoryView story={story} body={body} truncated={false} published={published} regions={regions} timeline={timeline} notice={notice} />
+    </div>
+  );
+}

@@ -1,10 +1,13 @@
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
 
 /**
  * End-to-end tests run against a production build, so they exercise the real
- * prerendered/streamed output rather than dev-mode rendering.
+ * prerendered/streamed output rather than dev-mode rendering. The server reads
+ * a fresh copy of the content (scripts/e2e-content.mjs), so writer tests can
+ * create and edit stories freely.
  */
 export default defineConfig({
   testDir: "e2e",
@@ -19,13 +22,29 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], colorScheme: "light" } },
-    { name: "mobile", use: { ...devices["Pixel 7"], colorScheme: "light" } },
+    // Read-only suites first; they assume the seed content.
+    { name: "desktop", use: { ...devices["Desktop Chrome"], colorScheme: "light" }, testIgnore: /accounts|writer/ },
+    { name: "mobile", use: { ...devices["Pixel 7"], colorScheme: "light" }, testIgnore: /accounts|writer/ },
+    // Then the suites that sign in and change content.
+    {
+      name: "accounts",
+      use: { ...devices["Desktop Chrome"], colorScheme: "light" },
+      testMatch: /(accounts|writer)\.spec\.ts/,
+      dependencies: ["desktop", "mobile"],
+    },
   ],
   webServer: {
-    command: process.env.E2E_SKIP_BUILD ? `npm run start -- -p ${PORT}` : `npm run build && npm run start -- -p ${PORT}`,
+    // Always rebuild: `next start` saves regenerated pages into .next, so a
+    // reused build would still hold stories written by an earlier run.
+    command: `node scripts/e2e-content.mjs && npm run build && npm run start -- -p ${PORT}`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    // Always a fresh server, so every run starts from fresh content.
+    reuseExistingServer: false,
     timeout: 240_000,
+    env: {
+      CONTENT_ROOT: path.resolve(".e2e-content"),
+      AUTH_SECRET: "e2e-only-secret-that-is-at-least-32-characters",
+      AUTH_ALLOW_DEV_WRITER: "1",
+    },
   },
 });

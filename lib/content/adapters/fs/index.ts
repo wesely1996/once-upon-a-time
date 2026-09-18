@@ -9,7 +9,7 @@ import {
   timelineFileSchema,
   worldMapFileSchema,
 } from "../../schema";
-import { contentPaths } from "./paths";
+import { contentPaths, type ContentPaths } from "./paths";
 
 async function readJson<T extends z.ZodType>(file: string, schema: T): Promise<z.infer<T>> {
   const raw = await readFile(file, "utf8");
@@ -20,37 +20,41 @@ async function readJson<T extends z.ZodType>(file: string, schema: T): Promise<z
   return parsed.data;
 }
 
-const world: WorldRepository = {
-  getRegions: () => readJson(contentPaths.regions, regionsFileSchema),
-  getTimeline: () => readJson(contentPaths.timeline, timelineFileSchema),
-  getMap: () => readJson(contentPaths.map, worldMapFileSchema),
-};
+export function readStoriesFile(paths: ContentPaths) {
+  return readJson(paths.stories, storiesFileSchema);
+}
 
-const readStories = () => readJson(contentPaths.stories, storiesFileSchema);
+export function createFsWorld(paths: ContentPaths): WorldRepository {
+  return {
+    getRegions: () => readJson(paths.regions, regionsFileSchema),
+    getTimeline: () => readJson(paths.timeline, timelineFileSchema),
+    getMap: () => readJson(paths.map, worldMapFileSchema),
+  };
+}
 
-const stories: StoryRepository = {
-  async list(query) {
-    const [all, regions] = await Promise.all([readStories(), world.getRegions()]);
-    return applyStoryQuery(all, regions, query);
-  },
-  async getById(id) {
-    return (await readStories()).find((s) => s.id === id) ?? null;
-  },
-  async getBySlug(slug) {
-    return (await readStories()).find((s) => s.slug === slug) ?? null;
-  },
-  async getBody(id) {
-    // The id becomes part of a file path — only ever accept a well-formed ULID.
-    if (!storyIdSchema.safeParse(id).success) return null;
-    try {
-      return await readFile(contentPaths.storyBody(id), "utf8");
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw error;
-    }
-  },
-};
-
-export function createFsRepositories(): Repositories {
+export function createFsRepositories(paths: ContentPaths = contentPaths): Repositories {
+  const world = createFsWorld(paths);
+  const stories: StoryRepository = {
+    async list(query) {
+      const [all, regions] = await Promise.all([readStoriesFile(paths), world.getRegions()]);
+      return applyStoryQuery(all, regions, query);
+    },
+    async getById(id) {
+      return (await readStoriesFile(paths)).find((s) => s.id === id) ?? null;
+    },
+    async getBySlug(slug) {
+      return (await readStoriesFile(paths)).find((s) => s.slug === slug) ?? null;
+    },
+    async getBody(id) {
+      // The id becomes part of a file path — only ever accept a well-formed ULID.
+      if (!storyIdSchema.safeParse(id).success) return null;
+      try {
+        return await readFile(paths.storyBody(id), "utf8");
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+        throw error;
+      }
+    },
+  };
   return { stories, world };
 }

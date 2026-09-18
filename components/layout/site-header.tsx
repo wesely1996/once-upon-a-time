@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ReaderSettingsPopover } from "@/components/reader-settings/reader-settings-popover";
 import { siteConfig } from "@/lib/site";
+import { AccountMenu } from "./account-menu";
 import { NavLinks } from "./nav-links";
 
 export function SiteHeader() {
@@ -16,9 +18,13 @@ export function SiteHeader() {
           </span>
           <span className="hidden font-display italic text-muted sm:inline">tales of {siteConfig.world}</span>
         </Link>
-        <div className="flex items-center gap-5 sm:gap-7">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:gap-x-7">
           <NavLinks />
           <ReaderSettingsPopover />
+          {/* Only this part depends on who is signed in. */}
+          <Suspense fallback={<span className="inline-block w-14" aria-hidden />}>
+            <AccountMenu />
+          </Suspense>
         </div>
       </nav>
     </header>

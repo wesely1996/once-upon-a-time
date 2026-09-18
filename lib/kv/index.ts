@@ -20,9 +20,3 @@ export function getKv(): Redis | null {
   return client;
 }
 
-/** Namespaced keys so the store can be shared with other data later. */
-export const kvKeys = {
-  user: (id: string) => `user:${id}`,
-  userByEmail: (email: string) => `user-email:${email.toLowerCase()}`,
-  readerSettings: (userId: string) => `reader-settings:${userId}`,
-} as const;

@@ -1,15 +1,16 @@
 /**
- * Shown after the teaser of a premium story. No sign-up flow yet (Phase 5);
- * this marks where it goes.
+ * Shown after the teaser of a premium story. Memberships arrive in a later
+ * phase; this marks where the offer will go.
  */
 export function PremiumGate() {
   return (
-    <aside className="relative mt-2">
-      <div aria-hidden className="pointer-events-none absolute -top-24 h-24 w-full bg-gradient-to-b from-transparent to-bg" />
-      <div className="rounded border border-border bg-surface px-6 py-8 text-center">
-        <p className="text-xs uppercase tracking-widest text-accent">◆ Premium story</p>
-        <p className="mt-3 text-lg">The rest of this tale is for members of the library.</p>
-        <p className="mt-2 text-sm text-muted">Memberships are coming soon.</p>
+    <aside aria-label="Premium story" className="relative mt-4">
+      <div aria-hidden className="pointer-events-none absolute -top-28 h-28 w-full bg-gradient-to-b from-transparent to-bg" />
+      <div className="border-t border-rule pt-8 text-center">
+        <p className="font-display text-2xl">The rest of this tale is for members.</p>
+        <p className="mx-auto mt-2 max-w-[40ch] text-base text-muted">
+          Memberships are on their way. Until then, every free story in the library is yours to read.
+        </p>
       </div>
     </aside>
   );

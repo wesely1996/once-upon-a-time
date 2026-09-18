@@ -13,7 +13,7 @@ const options = { base: "main", desk: "content/desk" };
 /** The real seed content, as files in the fake repository. */
 function seedFiles() {
   const files: Record<string, string> = {};
-  for (const name of ["stories.json", "regions.json", "timeline.json", "map.json"]) {
+  for (const name of ["stories.json", "regions.json", "timeline.json", "maps.json"]) {
     files[`data/${name}`] = readFileSync(path.join("data", name), "utf8");
   }
   for (const name of readdirSync(path.join("content", "stories"))) {
@@ -26,7 +26,7 @@ const draft: StoryDraft = {
   slug: "the-salt-oath",
   title: "The Salt Oath",
   timeline: { eraId: "age-of-crowns", year: 1246 },
-  regionId: "varrow",
+  regionId: "silka",
   links: [{ targetId: LAMP_ID, kind: "sequel" }],
   access: "free",
   status: "published",
@@ -71,7 +71,8 @@ describe("GitHub story writer", () => {
     expect((await repos.stories.getById(NEW_ID))?.title).toBe("The Salt Oath");
     expect(await repos.stories.getBody(NEW_ID)).toBe("Body.\n");
     expect(await repos.stories.list()).toHaveLength(4);
-    expect(await repos.world.getRegions()).toHaveLength(6);
+    expect(await repos.world.getRegions()).toHaveLength(38);
+    expect((await repos.world.getMaps()).map((m) => m.id)).toEqual(["vermunt", "zarkatal"]);
   });
 
   it("refuses stale edits and invalid stories without committing anything", async () => {

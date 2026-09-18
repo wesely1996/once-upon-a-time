@@ -15,7 +15,7 @@ const draft: StoryDraft = {
   slug: "the-salt-oath",
   title: "The Salt Oath",
   timeline: { eraId: "age-of-crowns", year: 1250 },
-  regionId: "varrow",
+  regionId: "silka",
   links: [{ targetId: LAMP_ID, kind: "prequel" }],
   access: "free",
   status: "draft",

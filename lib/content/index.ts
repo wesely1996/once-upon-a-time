@@ -71,9 +71,9 @@ export async function getTimeline() {
   return repos.world.getTimeline();
 }
 
-export async function getWorldMap() {
+export async function getMaps() {
   "use cache";
   cacheLife("max");
   cacheTag(contentTags.world);
-  return repos.world.getMap();
+  return repos.world.getMaps();
 }

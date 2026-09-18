@@ -1,4 +1,4 @@
-import type { CoverImage, Region, Story, StoryQuery, Timeline, WorldMap } from "./types";
+import type { CoverImage, Region, RegionMap, Story, StoryQuery, Timeline } from "./types";
 import type { StoryDraft } from "./write";
 
 /**
@@ -18,7 +18,7 @@ export interface StoryRepository {
 export interface WorldRepository {
   getRegions(): Promise<Region[]>;
   getTimeline(): Promise<Timeline>;
-  getMap(): Promise<WorldMap>;
+  getMaps(): Promise<RegionMap[]>;
 }
 
 /**

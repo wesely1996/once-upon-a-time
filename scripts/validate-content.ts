@@ -22,7 +22,7 @@ const issues = validateContent({
   stories: readJson("data/stories.json"),
   regions: readJson("data/regions.json"),
   timeline: readJson("data/timeline.json"),
-  map: readJson("data/map.json"),
+  maps: readJson("data/maps.json"),
   bodies,
   assetExists: (publicPath) => existsSync(path.join(root, "public", publicPath)),
 });

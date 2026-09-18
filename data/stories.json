@@ -10,7 +10,7 @@
       "year": 41,
       "label": "Midwinter, 41 AS"
     },
-    "regionId": "ironmarch",
+    "regionId": "graccen",
     "links": [],
     "tags": [
       "dwarves",
@@ -35,7 +35,7 @@
       "year": 1247,
       "label": "Autumn, 1247 AS"
     },
-    "regionId": "varrow",
+    "regionId": "silka",
     "links": [
       {
         "targetId": "01M2TZKSEC474XABMC22PK3JKX",
@@ -70,7 +70,7 @@
       "year": 1251,
       "label": "1251 AS"
     },
-    "regionId": "ashen-reach",
+    "regionId": "ethernal-belua",
     "links": [
       {
         "targetId": "01M2TZKSEC50JJ5MAH78S5RB7C",

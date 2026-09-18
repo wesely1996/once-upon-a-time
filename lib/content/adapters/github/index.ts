@@ -2,11 +2,11 @@ import type { z } from "zod";
 import type { Repositories, StoryWriter } from "../../repository";
 import { applyStoryQuery } from "../../query";
 import {
+  mapsFileSchema,
   regionsFileSchema,
   storiesFileSchema,
   storyIdSchema,
   timelineFileSchema,
-  worldMapFileSchema,
 } from "../../schema";
 import type { Story } from "../../types";
 import {
@@ -24,7 +24,7 @@ const PATHS = {
   stories: "data/stories.json",
   regions: "data/regions.json",
   timeline: "data/timeline.json",
-  map: "data/map.json",
+  maps: "data/maps.json",
   body: (id: string) => `content/stories/${id}.mdx`,
   coversDir: "public/covers",
 };
@@ -61,7 +61,7 @@ export function createGitHubRepositories(client: GitHubClient, options: GitHubCo
   const world = {
     getRegions: async () => readJson(client, PATHS.regions, await ref(), regionsFileSchema),
     getTimeline: async () => readJson(client, PATHS.timeline, await ref(), timelineFileSchema),
-    getMap: async () => readJson(client, PATHS.map, await ref(), worldMapFileSchema),
+    getMaps: async () => readJson(client, PATHS.maps, await ref(), mapsFileSchema),
   };
   return {
     world,

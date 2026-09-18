@@ -22,6 +22,7 @@ decisions: `docs/ARCHITECTURE.md`.
 - `npm run test:e2e` — Playwright (desktop + mobile + accounts/writer) + axe, against a fresh production
   build on :3100 reading a throwaway copy of the content (`.e2e-content/`). Keep workers low.
 - `npm run build` — production build; must stay green
+- `npm run check:services` — verifies AUTH_* / GitHub / Upstash config from .env.local without printing secrets
 
 ## Content model (file backend)
 - `data/stories.json` — story metadata array (one row per story, Sheets/DB-shaped)
@@ -83,7 +84,8 @@ decisions: `docs/ARCHITECTURE.md`.
 
 ## Conventions
 - Conventional Commits (`feat(reader): …`, `fix(admin): …`, `content: …`, `chore: …`)
-- Branches: `feat/*`, `fix/*`, `chore/*`, `content/*`; PRs via `gh pr create`; squash merge only
-  (repo setting). Never push to `main`: `.githooks/pre-push` blocks it; don't bypass it.
+- Branches: `feat/*`, `fix/*`, `chore/*`, `content/*`; PRs via `gh pr create`; merged with a merge
+  commit (the owner's preference; squash is also enabled). Never push or force-push to `main`:
+  `.githooks/pre-push` blocks it; don't bypass it.
 - Aesthetic: calm, typographic, book-like. Serif-led reading, restrained colour.
   Use the `frontend-design` / `impeccable` skills for UI work.

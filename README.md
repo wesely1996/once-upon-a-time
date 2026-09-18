@@ -74,6 +74,7 @@ Without Upstash Redis configured, accounts live in memory and reset when the dev
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | End-to-end and accessibility tests (Playwright) against a production build. First run: `npx playwright install chromium` |
 | `npm run validate:content` | Check `data/` and `content/` for broken references and stale fields |
+| `npm run check:services` | Check sign-in settings and the Upstash connection in `.env.local` (never prints secrets) |
 
 ## Content
 
@@ -129,7 +130,8 @@ production; Google Sheets or a database later). See [docs/ARCHITECTURE.md](docs/
 
 Branches are named `feat/*`, `fix/*`, `chore/*` or `content/*`. Commits follow
 [Conventional Commits](https://www.conventionalcommits.org). Changes land through pull requests,
-which are squash-merged.
+merged with a merge commit.
 
 `main` is protected by a local `pre-push` hook (`.githooks/`, installed by `npm install`) that
-refuses direct pushes. Emergency override: `ALLOW_MAIN_PUSH=1 git push`.
+refuses direct pushes and force pushes to it. (GitHub's server-side branch rules need a paid
+plan for private repositories.) Emergency override: `ALLOW_MAIN_PUSH=1 git push`.

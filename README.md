@@ -113,6 +113,12 @@ scripts/              CLI tools (content validation)
 docs/ARCHITECTURE.md  full blueprint and decisions
 ```
 
+## Deployment
+
+The site runs on Vercel. The writer's desk on the live site publishes through GitHub: each save
+is a commit on `content/desk`, checked and merged into `main` by the *Publish content* workflow,
+then deployed. Setup and costs: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 Pages and components never read files directly. They go through `@/lib/content`,
 which sits on swappable storage adapters (local files today; GitHub commits in
 production; Google Sheets or a database later). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -123,7 +129,7 @@ production; Google Sheets or a database later). See [docs/ARCHITECTURE.md](docs/
 - [x] **Phase 1**: content pipeline, library and story pages, validation, tests
 - [x] **Phase 2**: reader experience: designed library, world map, timeline, reading settings & themes
 - [x] **Phase 3**: accounts (reader & writer), admin panel for writing stories
-- [ ] **Phase 4**: CI/CD, Vercel deployment, publishing from production via GitHub commits
+- [x] **Phase 4**: CI/CD, Vercel deployment, publishing from production via GitHub commits
 - [ ] **Phase 5**: groundwork for subscriptions (premium access, no payments yet)
 
 ## Contributing

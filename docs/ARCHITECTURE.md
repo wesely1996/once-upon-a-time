@@ -7,7 +7,7 @@
 | Framework | Next.js 16 App Router + TypeScript, Cache Components enabled |
 | Styling | Tailwind v4 (CSS-variable theme tokens) + @tailwindcss/typography (Phase 1); shadcn/ui primitives restyled |
 | Content | Metadata in `data/*.json`, bodies in `content/stories/<id>.mdx` |
-| Production writes | **GitHub-commit writer**: admin saves become one atomic commit via the GitHub API → Vercel redeploys |
+| Production writes | **GitHub-commit writer**: each save is one commit on `content/desk` + a pull request; the *Publish content* workflow checks it (content-only paths, validation, build) and merges it with a merge commit → Vercel redeploys. Nothing reaches `main` without a PR |
 | Deploy | **Vercel native Git integration**: preview per PR, production on `main` |
 | Runtime store | **Upstash Redis via Vercel Marketplace**, set up early: users, reader settings, later subscriptions |
 | Auth library | **Own session layer** (jose-signed cookie) + **arctic** for GitHub OAuth, instead of Auth.js (still beta in 2026) or Better Auth (needs a primary database). Everything behind `lib/auth` |
@@ -84,5 +84,5 @@ Entitlements come from `User.subscription` (Stripe webhook → Redis, later).
 1. MDX pipeline, `/stories` + `/stories/[slug]`, links/backlinks, teaser gating, Vitest, `validate-content` ✅
 2. Reader UX: designed library + filters, atlas map, timeline, reading settings + themes, Playwright + axe ✅
 3. Auth (reader demo + writer), Redis user repo, account-synced reading settings, admin CRUD with fs writer ✅
-4. CI (`ci.yml`, `content-check.yml`), Vercel project + Upstash, GitHub-commit writer
+4. CI (`ci.yml`), publishing (`content-publish.yml` + GitHub writer), sitemap/robots/RSS, Vercel setup guide (`docs/DEPLOYMENT.md`) ✅
 5. Subscription readiness: policy, gated streaming body, premium UI

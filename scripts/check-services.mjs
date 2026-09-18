@@ -55,4 +55,37 @@ if (!url || !token) {
   }
 }
 
+console.log("\nPublishing (content backend)");
+if (env.CONTENT_BACKEND !== "github") {
+  ok("Local files: saves from the writer's desk are live at once. (On Vercel, set CONTENT_BACKEND=github.)");
+} else if (!env.GITHUB_CONTENT_TOKEN || !env.GITHUB_CONTENT_REPO) {
+  fail("CONTENT_BACKEND=github needs GITHUB_CONTENT_TOKEN and GITHUB_CONTENT_REPO.");
+} else {
+  const repo = env.GITHUB_CONTENT_REPO;
+  const base = env.GITHUB_CONTENT_BASE || "main";
+  const api = (path, init = {}) =>
+    fetch(`https://api.github.com/repos/${repo}${path}`, {
+      ...init,
+      headers: {
+        Authorization: `Bearer ${env.GITHUB_CONTENT_TOKEN}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "once-upon-a-time",
+        ...(init.body ? { "Content-Type": "application/json" } : {}),
+      },
+    });
+  try {
+    const ref = await api(`/git/ref/heads/${base}`);
+    if (!ref.ok) throw new Error(`can't read branch "${base}" (HTTP ${ref.status}); check the repository name and the token's Contents permission`);
+    // Creating a blob proves write access without touching any branch; unreferenced blobs are discarded.
+    const blob = await api("/git/blobs", { method: "POST", body: JSON.stringify({ content: "healthcheck", encoding: "utf-8" }) });
+    if (!blob.ok) throw new Error(`the token can read but not write (HTTP ${blob.status}); give it Contents: Read and write`);
+    const pulls = await api("/pulls?state=open&per_page=1");
+    if (!pulls.ok) throw new Error(`the token can't see pull requests (HTTP ${pulls.status}); give it Pull requests: Read and write`);
+    ok(`GitHub publishing to ${repo} (${base} via ${env.GITHUB_CONTENT_BRANCH || "content/desk"}): read, write and pull requests all work.`);
+  } catch (error) {
+    fail(`GitHub publishing: ${error instanceof Error ? error.message : error}.`);
+  }
+}
+
 process.exit(failed ? 1 : 0);

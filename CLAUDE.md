@@ -19,8 +19,8 @@ decisions: `docs/ARCHITECTURE.md`.
 - `npm run check` — lint + typecheck + tests + content validation (run before every commit)
 - `npm test` — Vitest (pure logic in `lib/**/*.test.ts`)
 - `npm run validate:content` — cross-checks data/*.json and content/stories/*.mdx
-- `npm run test:e2e` — Playwright (desktop + mobile) + axe, against a production build on :3100.
-  `E2E_SKIP_BUILD=1` reuses the last build. Keep workers low; one `next start` serves them all.
+- `npm run test:e2e` — Playwright (desktop + mobile + accounts/writer) + axe, against a fresh production
+  build on :3100 reading a throwaway copy of the content (`.e2e-content/`). Keep workers low.
 - `npm run build` — production build; must stay green
 
 ## Content model (file backend)
@@ -47,6 +47,23 @@ decisions: `docs/ARCHITECTURE.md`.
   slugs return a real 404. `/stories` streams its URL-dependent list inside `<Suspense>`.
 - Reader settings: localStorage + pre-paint inline script for everyone; synced to
   Redis for signed-in users. Keep pages static — don't read cookies in layouts.
+
+## Accounts and the writer's desk
+- Sessions: signed JWT cookie (`lib/auth/token.ts`, jose, HS256, 7 days) via `lib/auth/session.ts`.
+  No auth framework. GitHub OAuth for writers via arctic (`app/auth/github/*`).
+- `getViewer()` (`lib/auth/viewer.ts`) reads cookies: only call it inside <Suspense>, a route handler,
+  a Server Action, or a route with `instant = false` (the admin routes). Story pages stay static and
+  use `ANONYMOUS` until Phase 5.
+- Writer role is re-checked on every request (`effectiveRole`): allowlist `WRITER_GITHUB_LOGINS`, or the
+  simulated writer when `AUTH_ALLOW_DEV_WRITER=1` (never on Vercel production).
+- Every admin page and Server Action calls `getWriterOrRedirect` / `assertWriter` itself.
+- Users + reader settings: `lib/users` (Upstash Redis; in-memory fallback in dev).
+- Writes: `app/admin/actions.ts` → `parseStoryForm` → `checkStoryMdx` → `getStoryWriter()`
+  (`lib/content/writer.ts`) → `buildStory` + `checkStory` (`lib/content/write.ts`) → `updateTag`.
+  New writer backends implement `StoryWriter` and reuse `buildStory`/`checkStory`.
+- Next keeps visited pages alive but hidden (<Activity>): reset state that must not survive a
+  successful action (see `StoryForm`), and use visibility-aware selectors in Playwright.
+- Never name a form field `id`, `action` or `method` (DOM clobbering of form properties).
 
 ## Design system ("iron-gall and verdigris")
 - Tokens live in `app/globals.css`: `[data-theme=paper|sepia|night]` blocks, exposed to Tailwind as

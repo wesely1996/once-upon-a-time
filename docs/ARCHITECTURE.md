@@ -10,6 +10,8 @@
 | Production writes | **GitHub-commit writer**: admin saves become one atomic commit via the GitHub API → Vercel redeploys |
 | Deploy | **Vercel native Git integration**: preview per PR, production on `main` |
 | Runtime store | **Upstash Redis via Vercel Marketplace**, set up early: users, reader settings, later subscriptions |
+| Auth library | **Own session layer** (jose-signed cookie) + **arctic** for GitHub OAuth, instead of Auth.js (still beta in 2026) or Better Auth (needs a primary database). Everything behind `lib/auth` |
+| Branch protection | GitHub rules need Pro on private repos: squash-only merges + auto-delete branches set on the repo; committed `pre-push` hook blocks pushes to `main` |
 | Login (initial) | Two buttons on `/login`: **"Enter as reader"** (simulated demo reader account) and **"Sign in as writer"**. In production the writer path is real auth (GitHub OAuth + `WRITER_EMAILS` allowlist) because writer sessions can commit to the repo; locally both may be simulated |
 | Repo | `wesely1996/once-upon-a-time` (private) |
 
@@ -81,6 +83,6 @@ Entitlements come from `User.subscription` (Stripe webhook → Redis, later).
 0. Scaffolding, content layer, seed data, repo ✅
 1. MDX pipeline, `/stories` + `/stories/[slug]`, links/backlinks, teaser gating, Vitest, `validate-content` ✅
 2. Reader UX: designed library + filters, atlas map, timeline, reading settings + themes, Playwright + axe ✅
-3. Auth (reader demo + writer), Redis user repo, admin CRUD with fs writer
+3. Auth (reader demo + writer), Redis user repo, account-synced reading settings, admin CRUD with fs writer ✅
 4. CI (`ci.yml`, `content-check.yml`), Vercel project + Upstash, GitHub-commit writer
 5. Subscription readiness: policy, gated streaming body, premium UI

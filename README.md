@@ -4,7 +4,7 @@ A digital library of short, interlinked stories set in **Vermunt**, a high-fanta
 of dwarf-holds and burning wastes, fog-bound free cities and fading elven courts.
 
 Readers browse the library by **region** and **era**, follow threads from one tale to
-the next, and read in a calm, book-like layout. A writer account (coming in Phase 3)
+the next, and read in a calm, book-like layout. A writer account
 publishes new stories from a web form. Nobody edits files or databases by hand.
 
 > **Status:** early development. See the [roadmap](#roadmap).
@@ -34,7 +34,7 @@ publishes new stories from a web form. Nobody edits files or databases by hand.
 | Rendering | Cache Components: static pages, tag-based revalidation, streamed dynamic parts |
 | Styling | Tailwind CSS v4 + `@tailwindcss/typography` |
 | Content | JSON metadata + MDX story bodies, validated with Zod 4 |
-| Runtime store | Upstash Redis (accounts & reader settings, from Phase 3) |
+| Runtime store | Upstash Redis (accounts & reader settings) |
 | Tests | Vitest (unit) · Playwright + axe-core (end-to-end, accessibility) |
 | Hosting | Vercel (preview per PR, production on `main`) |
 
@@ -47,8 +47,22 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000>. No environment variables are needed for local reading.
-Copy `.env.example` to `.env.local` once later phases need secrets.
+Open <http://localhost:3000>. Reading needs no configuration. To sign in locally, create
+`.env.local` (see `.env.example`):
+
+```bash
+AUTH_SECRET=<32+ random characters>
+AUTH_ALLOW_DEV_WRITER=1
+```
+
+Then use **Sign in** in the header:
+
+- **Enter as a reader**: a shared guest reader account. Reading settings are saved with the account.
+- **Sign in as a writer**: locally, a test writer account; on the live site, GitHub sign-in for the
+  usernames in `WRITER_GITHUB_LOGINS`. Writers get the **Writer's desk** (`/admin`) to create, edit,
+  preview and publish stories.
+
+Without Upstash Redis configured, accounts live in memory and reset when the dev server restarts.
 
 ## Scripts
 
@@ -63,7 +77,7 @@ Copy `.env.example` to `.env.local` once later phases need secrets.
 
 ## Content
 
-All content lives in the repository. Until the writer panel exists, stories are added by hand:
+All content lives in the repository. The Writer's desk writes these files for you; you can also edit them by hand:
 
 ```
 data/
@@ -107,7 +121,7 @@ production; Google Sheets or a database later). See [docs/ARCHITECTURE.md](docs/
 - [x] **Phase 0**: scaffolding, content model, seed world
 - [x] **Phase 1**: content pipeline, library and story pages, validation, tests
 - [x] **Phase 2**: reader experience: designed library, world map, timeline, reading settings & themes
-- [ ] **Phase 3**: accounts (reader & writer), admin panel for writing stories
+- [x] **Phase 3**: accounts (reader & writer), admin panel for writing stories
 - [ ] **Phase 4**: CI/CD, Vercel deployment, publishing from production via GitHub commits
 - [ ] **Phase 5**: groundwork for subscriptions (premium access, no payments yet)
 

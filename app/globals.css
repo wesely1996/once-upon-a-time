@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* Theme tokens. Themes switch via [data-theme] on <html>; Phase 2 adds the
+   reader settings panel and a pre-paint script that sets it. */
+:root,
+[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #f7f3ec;
+  --surface: #fffdf8;
+  --text: #2b2620;
+  --muted: #6f665a;
+  --accent: #8a4b2a;
+  --border: #e4dccf;
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #16181c;
+  --surface: #1e2126;
+  --text: #e6e1d8;
+  --muted: #a39d92;
+  --accent: #d9a36c;
+  --border: #2e3239;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --font-serif: var(--font-literata), Georgia, serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}

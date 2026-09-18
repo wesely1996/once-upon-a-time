@@ -114,4 +114,8 @@ production; Google Sheets or a database later). See [docs/ARCHITECTURE.md](docs/
 ## Contributing
 
 Branches are named `feat/*`, `fix/*`, `chore/*` or `content/*`. Commits follow
-[Conventional Commits](https://www.conventionalcommits.org). Changes land through pull requests.
+[Conventional Commits](https://www.conventionalcommits.org). Changes land through pull requests,
+which are squash-merged.
+
+`main` is protected by a local `pre-push` hook (`.githooks/`, installed by `npm install`) that
+refuses direct pushes. Emergency override: `ALLOW_MAIN_PUSH=1 git push`.

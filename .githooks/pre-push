@@ -1,0 +1,15 @@
+#!/bin/sh
+# Refuse direct pushes to main: changes land through pull requests.
+# GitHub-side rules need a paid plan for private repos, so this local guard
+# is the first line of defence. Emergency override: ALLOW_MAIN_PUSH=1 git push
+protected="refs/heads/main"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "$protected" ] && [ "$ALLOW_MAIN_PUSH" != "1" ]; then
+    echo "✖ Direct pushes to main are blocked. Push a branch and open a pull request:" >&2
+    echo "    git switch -c feat/my-change && git push -u origin HEAD && gh pr create" >&2
+    exit 1
+  fi
+done
+
+exit 0

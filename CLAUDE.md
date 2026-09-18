@@ -66,6 +66,7 @@ decisions: `docs/ARCHITECTURE.md`.
 
 ## Conventions
 - Conventional Commits (`feat(reader): …`, `fix(admin): …`, `content: …`, `chore: …`)
-- Branches: `feat/*`, `fix/*`, `chore/*`, `content/*`; PRs via `gh pr create`; squash merge
+- Branches: `feat/*`, `fix/*`, `chore/*`, `content/*`; PRs via `gh pr create`; squash merge only
+  (repo setting). Never push to `main`: `.githooks/pre-push` blocks it; don't bypass it.
 - Aesthetic: calm, typographic, book-like. Serif-led reading, restrained colour.
   Use the `frontend-design` / `impeccable` skills for UI work.

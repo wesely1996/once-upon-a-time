@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { NotAWriter } from "@/components/admin/not-a-writer";
 import { StoryView } from "@/components/reader/story-view";
 import { getWriterOrRedirect } from "@/lib/auth/viewer";
-import { getRegions, getStoryBody, getStoryById, getTimeline, listStories } from "@/lib/content";
+import { getDeskContent } from "@/lib/content/backend";
 
 export const metadata: Metadata = { title: "Preview" };
 export const instant = false;
@@ -14,12 +14,13 @@ export default async function PreviewStoryPage({ params }: PageProps<"/admin/sto
   const { id } = await params;
   if (!(await getWriterOrRedirect(`/admin/stories/${id}/preview`))) return <NotAWriter />;
 
+  const desk = getDeskContent();
   const [story, body, published, regions, timeline] = await Promise.all([
-    getStoryById(id),
-    getStoryBody(id),
-    listStories(),
-    getRegions(),
-    getTimeline(),
+    desk.stories.getById(id),
+    desk.stories.getBody(id),
+    desk.stories.list(),
+    desk.world.getRegions(),
+    desk.world.getTimeline(),
   ]);
   if (!story || body === null) notFound();
 

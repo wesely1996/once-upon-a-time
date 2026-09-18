@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { NotAWriter } from "@/components/admin/not-a-writer";
 import { StoryForm } from "@/components/admin/story-form";
 import { getWriterOrRedirect } from "@/lib/auth/viewer";
-import { getRegions, getTimeline, listStories } from "@/lib/content";
+import { getDeskContent } from "@/lib/content/backend";
 
 export const metadata: Metadata = { title: "New story" };
 export const instant = false;
@@ -10,7 +10,8 @@ export const instant = false;
 export default async function NewStoryPage() {
   if (!(await getWriterOrRedirect("/admin/stories/new"))) return <NotAWriter />;
 
-  const [stories, regions, timeline] = await Promise.all([listStories({ status: "any", sort: "title" }), getRegions(), getTimeline()]);
+  const desk = getDeskContent();
+  const [stories, regions, timeline] = await Promise.all([desk.stories.list({ status: "any", sort: "title" }), desk.world.getRegions(), desk.world.getTimeline()]);
 
   return (
     <div>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { NotAWriter } from "@/components/admin/not-a-writer";
 import { StatusLabel } from "@/components/admin/status-label";
 import { getWriterOrRedirect } from "@/lib/auth/viewer";
-import { getRegions, getTimeline, listStories } from "@/lib/content";
+import { contentBackend, getDeskContent, getPendingPublication } from "@/lib/content/backend";
 import { splitYear } from "@/lib/content/format";
 
 export const instant = false;
@@ -12,10 +12,12 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
 export default async function AdminHome() {
   if (!(await getWriterOrRedirect("/admin"))) return <NotAWriter />;
 
-  const [stories, regions, timeline] = await Promise.all([
-    listStories({ status: "any", sort: "newest" }),
-    getRegions(),
-    getTimeline(),
+  const desk = getDeskContent();
+  const [stories, regions, timeline, pending] = await Promise.all([
+    desk.stories.list({ status: "any", sort: "newest" }),
+    desk.world.getRegions(),
+    desk.world.getTimeline(),
+    getPendingPublication(),
   ]);
   const regionName = new Map(regions.map((r) => [r.id, r.name]));
   const counts = { draft: 0, published: 0, archived: 0 };
@@ -28,6 +30,18 @@ export default async function AdminHome() {
         {counts.published} published, {counts.draft} {counts.draft === 1 ? "draft" : "drafts"}
         {counts.archived > 0 && `, ${counts.archived} archived`}.
       </p>
+      {pending && (
+        <p role="status" className="mt-4 border-l-4 border-accent bg-surface px-4 py-3">
+          Recent changes are on their way to the site: they&rsquo;re being checked and will go live in a few
+          minutes.{" "}
+          <a href={pending.html_url} className="text-accent underline underline-offset-4">
+            Follow the checks on GitHub
+          </a>
+        </p>
+      )}
+      {contentBackend() === "github" && !pending && (
+        <p className="mt-4 text-sm text-muted">Saved changes go live a few minutes after saving, once checked and deployed.</p>
+      )}
 
       {stories.length === 0 ? (
         <p className="mt-10">

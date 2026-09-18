@@ -1,0 +1,47 @@
+@AGENTS.md
+
+# Once Upon a Time — project guide
+
+A "digital library" of short, interlinked stories set in **Vermunt**, a high-fantasy
+world (Forgotten Realms × Warhammer Fantasy × Azeroth in tone). Readers browse and
+read; a writer account creates/edits stories through `/admin`. Full blueprint and
+decisions: `docs/ARCHITECTURE.md`.
+
+## Stack
+- Next.js 16 App Router, TypeScript strict, **Cache Components on** (`cacheComponents: true`)
+- Tailwind CSS v4 — config lives in `app/globals.css` (`@theme`), no tailwind.config
+- Zod 4 schemas are the source of truth for content shapes
+- Upstash Redis (via Vercel Marketplace) for runtime per-user state — `lib/kv`
+- npm, Node ≥ 22
+
+## Commands
+- `npm run dev` — dev server on :3000
+- `npm run check` — lint + typecheck (run before every commit)
+- `npm run build` — production build; must stay green
+
+## Content model (file backend)
+- `data/stories.json` — story metadata array (one row per story, Sheets/DB-shaped)
+- `content/stories/<story-id>.mdx` — story body; filename is the ULID, never the slug
+- `data/regions.json`, `data/timeline.json` (eras), `data/map.json` (SVG region paths)
+- Links between stories use `targetId` (ULID); backlinks are computed, never stored
+- `wordCount` / `readingMinutes` are derived — recompute on every body change
+
+## Architecture rules
+- App code (`app/`, `components/`) reads content **only** via `@/lib/content`
+  (cached, tagged functions). Never import `fs` or `lib/content/adapters/*` there —
+  ESLint enforces this. New backends = new adapter + switch in `lib/content/index.ts`.
+- After any content write: `revalidateTag` with `contentTags` from `lib/content`.
+- Production cannot write to disk (Vercel). Writes go through a writer adapter:
+  `fs` locally, `github` (single atomic commit via GitHub API) in production.
+- Server Components by default; `"use client"` only for real interactivity.
+- Every Server Action re-checks auth (`requireWriter()`); layouts are not a security boundary.
+- Premium gating is decided only in `lib/auth/policy.ts` (`canReadFull`), on the server.
+  Premium body text must never be sent to a viewer who can't read it.
+- Reader settings: localStorage + pre-paint inline script for everyone; synced to
+  Redis for signed-in users. Keep pages static — don't read cookies in layouts.
+
+## Conventions
+- Conventional Commits (`feat(reader): …`, `fix(admin): …`, `content: …`, `chore: …`)
+- Branches: `feat/*`, `fix/*`, `chore/*`, `content/*`; PRs via `gh pr create`; squash merge
+- Aesthetic: calm, typographic, book-like. Serif-led reading, restrained colour.
+  Use the `frontend-design` / `impeccable` skills for UI work.

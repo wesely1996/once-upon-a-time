@@ -13,6 +13,8 @@ import { defaultReaderSettings, type ReaderSettings } from "./schema";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 const listeners = new Set<() => void>();
+/** Notified only for changes the reader makes here (not ones applied from the server). */
+const localChangeListeners = new Set<(settings: ReaderSettings) => void>();
 let current: ReaderSettings | null = null;
 
 function readStored(): ReaderSettings {
@@ -73,10 +75,28 @@ function subscribe(listener: () => void) {
 
 export function updateReaderSettings(patch: Partial<Omit<ReaderSettings, "version">>) {
   commit(sanitizeReaderSettings({ ...getSnapshot(), ...patch }), true);
+  localChangeListeners.forEach((listener) => listener(getSnapshot()));
 }
 
 export function resetReaderSettings() {
   commit(defaultReaderSettings, true);
+  localChangeListeners.forEach((listener) => listener(getSnapshot()));
+}
+
+/** Applies settings stored with the reader's account, without echoing them back. */
+export function applyAccountReaderSettings(settings: unknown) {
+  commit(sanitizeReaderSettings(settings), true);
+}
+
+export function getReaderSettings(): ReaderSettings {
+  return getSnapshot();
+}
+
+export function onLocalReaderSettingsChange(listener: (settings: ReaderSettings) => void) {
+  localChangeListeners.add(listener);
+  return () => {
+    localChangeListeners.delete(listener);
+  };
 }
 
 export function useReaderSettings(): ReaderSettings {

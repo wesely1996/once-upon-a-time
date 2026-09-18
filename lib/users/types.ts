@@ -31,7 +31,6 @@ export type Viewer =
 /** Implemented on Upstash Redis (lib/kv) in Phase 3; a SQL adapter can replace it later. */
 export interface UserRepository {
   getById(id: string): Promise<User | null>;
-  getByEmail(email: string): Promise<User | null>;
   upsert(user: User): Promise<User>;
   getReaderSettings(userId: string): Promise<ReaderSettings | null>;
   saveReaderSettings(userId: string, settings: ReaderSettings): Promise<void>;

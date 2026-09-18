@@ -8,3 +8,11 @@ export function formatTimelinePosition(position: TimelinePosition, timeline: Tim
     ? `${Math.abs(position.year)} before ${suffix}`.trim()
     : `${position.year} ${suffix}`.trim();
 }
+
+/** Year split for display: { value: "1247", era: "AS" } or { value: "312", era: "before AS" }. */
+export function splitYear(year: number, timeline: Timeline): { value: string; suffix: string } {
+  const suffix = timeline.yearSuffix ?? "";
+  return year < 0
+    ? { value: String(Math.abs(year)), suffix: `before ${suffix}`.trim() }
+    : { value: String(year), suffix };
+}

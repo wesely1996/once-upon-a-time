@@ -39,6 +39,13 @@ export class StoryConflictError extends Error {
   }
 }
 
+/** No place to keep cover images in this environment (e.g. no Vercel Blob store connected). */
+export class CoversUnavailableError extends Error {
+  constructor() {
+    super("Cover images can't be saved here yet: connect a Vercel Blob store to the project.");
+  }
+}
+
 export class StoryNotFoundError extends Error {
   constructor(id: string) {
     super(`No story with id ${id}.`);
@@ -122,6 +129,24 @@ export function buildStory({
   };
   // Drop undefined keys so the JSON stays tidy.
   return JSON.parse(JSON.stringify(story)) as Story;
+}
+
+/** The editable part of a saved story (the inverse of buildStory, minus derived fields). */
+export function draftFromStory(story: Story): StoryDraft {
+  return {
+    slug: story.slug,
+    title: story.title,
+    subtitle: story.subtitle,
+    excerpt: story.excerpt,
+    cover: story.cover,
+    timeline: story.timeline,
+    regionId: story.regionId,
+    links: story.links,
+    tags: story.tags,
+    access: story.access,
+    teaserParagraphs: story.teaserParagraphs,
+    status: story.status,
+  };
 }
 
 /**

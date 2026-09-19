@@ -14,11 +14,13 @@
     "validate:content": "tsx scripts/validate-content.ts",
     "test:e2e": "playwright test",
     "prepare": "node scripts/setup-git-hooks.mjs",
-    "check:services": "node scripts/check-services.mjs"
+    "check:services": "node scripts/check-services.mjs",
+    "content:export": "tsx scripts/content-export.ts"
   },
   "dependencies": {
     "@mdx-js/mdx": "^3.1.1",
     "@upstash/redis": "^1.38.4",
+    "@vercel/blob": "^2.8.0",
     "arctic": "^3.7.0",
     "image-size": "^2.0.4",
     "jose": "^6.2.12",

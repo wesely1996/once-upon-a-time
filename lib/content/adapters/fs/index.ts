@@ -32,6 +32,17 @@ export function createFsWorld(paths: ContentPaths): WorldRepository {
   };
 }
 
+/** Every story and its body, as stored in the files (the database's starting content). */
+export async function readFsContent(paths: ContentPaths = contentPaths) {
+  const stories = await readStoriesFile(paths);
+  const bodies: Record<string, string> = {};
+  for (const story of stories) {
+    if (!storyIdSchema.safeParse(story.id).success) throw new Error(`Invalid story id ${story.id}`);
+    bodies[story.id] = await readFile(paths.storyBody(story.id), "utf8");
+  }
+  return { stories, bodies };
+}
+
 export function createFsRepositories(paths: ContentPaths = contentPaths): Repositories {
   const world = createFsWorld(paths);
   const stories: StoryRepository = {

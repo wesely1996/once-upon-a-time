@@ -7,7 +7,8 @@ const PORT = 3100;
  * End-to-end tests run against a production build, so they exercise the real
  * prerendered/streamed output rather than dev-mode rendering. The server reads
  * a fresh copy of the content (scripts/e2e-content.mjs), so writer tests can
- * create and edit stories freely.
+ * create and edit stories freely. Stories are served as in production, from the
+ * database backend (here its in-memory stand-in, filled from that copy).
  */
 export default defineConfig({
   testDir: "e2e",
@@ -69,8 +70,10 @@ export default defineConfig({
       UPSTASH_REDIS_REST_TOKEN: "",
       AUTH_GITHUB_ID: "",
       AUTH_GITHUB_SECRET: "",
-      CONTENT_BACKEND: "fs",
-      GITHUB_CONTENT_TOKEN: "",
+      // The production path (stories in the database), with the in-memory stand-in for Upstash,
+      // filled from the throwaway content copy.
+      CONTENT_BACKEND: "redis",
+      BLOB_READ_WRITE_TOKEN: "",
     },
   },
 });

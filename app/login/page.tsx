@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { devWriterAllowed, githubOAuth } from "@/lib/auth/config";
+import { demoMembershipEnabled, devWriterAllowed, githubOAuth } from "@/lib/auth/config";
 import { safeReturnPath } from "@/lib/auth/redirects";
-import { enterAsReader, signInAsWriter } from "./actions";
+import { enterAsReader, signInAsWriter, tryMembership } from "./actions";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -30,6 +30,7 @@ async function SignInOptions({ searchParams }: Pick<PageProps<"/login">, "search
   const next = safeReturnPath(typeof params.next === "string" ? params.next : undefined, "");
   const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
   const writerMethod = devWriterAllowed() ? "dev" : githubOAuth() ? "github" : null;
+  const membership = demoMembershipEnabled();
 
   return (
     <>
@@ -38,7 +39,7 @@ async function SignInOptions({ searchParams }: Pick<PageProps<"/login">, "search
           {error}
         </p>
       )}
-      <div className="mt-10 grid gap-px overflow-hidden rounded-md border border-rule bg-rule md:grid-cols-2">
+      <div className={`mt-10 grid gap-px overflow-hidden rounded-md border border-rule bg-rule ${membership ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
         <section aria-labelledby="reader-heading" className="flex flex-col bg-bg p-6 sm:p-8">
           <h2 id="reader-heading" className="font-display text-2xl font-medium">
             Readers
@@ -54,6 +55,23 @@ async function SignInOptions({ searchParams }: Pick<PageProps<"/login">, "search
             </button>
           </form>
         </section>
+
+        {membership && (
+          <section aria-labelledby="member-heading" className="flex flex-col bg-bg p-6 sm:p-8">
+            <h2 id="member-heading" className="font-display text-2xl font-medium">
+              Members
+            </h2>
+            <p className="mt-3 flex-1 leading-relaxed">
+              See what a membership will be like: a guest account that can read every premium tale in full.
+            </p>
+            <form action={tryMembership} className="mt-6">
+              <input type="hidden" name="next" value={next} />
+              <button type="submit" className="rounded-md bg-accent px-5 py-2.5 font-medium text-bg hover:opacity-90">
+                Try a membership
+              </button>
+            </form>
+          </section>
+        )}
 
         <section aria-labelledby="writer-heading" className="flex flex-col bg-bg p-6 sm:p-8">
           <h2 id="writer-heading" className="font-display text-2xl font-medium">

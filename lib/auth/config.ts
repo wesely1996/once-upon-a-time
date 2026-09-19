@@ -33,6 +33,15 @@ export function githubOAuth(): { clientId: string; clientSecret: string } | null
 }
 
 /**
+ * The "Try a membership" demo account: a reader with an active (simulated)
+ * membership, for trying premium stories before payments exist. Off unless
+ * switched on; turning it on in production gives anyone free premium access.
+ */
+export function demoMembershipEnabled(): boolean {
+  return process.env.DEMO_MEMBERSHIP === "1";
+}
+
+/**
  * The simulated writer account (no GitHub needed) for local development and
  * tests. It must be switched on explicitly and can never run in Vercel production.
  */

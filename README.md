@@ -22,8 +22,10 @@ publishes new stories from a web form. Nobody edits files or databases by hand.
 - **Reading settings**: Paper, Sepia and Night themes (or follow the device), four typefaces,
   six sizes, line spacing, margins and alignment. Saved on the device and applied
   before the page paints, so there's no flash.
-- **Free and premium stories**: premium tales show a teaser to readers without access.
-  The gate is enforced on the server, so the full text is never sent.
+- **Free and premium stories**: premium tales show a teaser to everyone; members and writers
+  read on. The page stays fast and static, and the rest of the text is only fetched once the
+  reader's access is confirmed, so it never reaches anyone else. Set `DEMO_MEMBERSHIP=1` to add a
+  "Try a membership" guest account for trying this before payments exist.
 - **Content validation**: one command checks that every reference between stories,
   regions and eras is intact.
 
@@ -147,7 +149,7 @@ production; Google Sheets or a database later). See [docs/ARCHITECTURE.md](docs/
 - [x] **Phase 2**: reader experience: designed library, world map, timeline, reading settings & themes
 - [x] **Phase 3**: accounts (reader & writer), admin panel for writing stories
 - [x] **Phase 4**: CI/CD, Vercel deployment, publishing from production via GitHub commits
-- [ ] **Phase 5**: groundwork for subscriptions (premium access, no payments yet)
+- [x] **Phase 5**: groundwork for subscriptions (premium access, no payments yet)
 
 ## Contributing
 

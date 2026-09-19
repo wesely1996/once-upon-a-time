@@ -7,21 +7,14 @@ export type * from "./types";
 
 /**
  * The only entry point the app uses for content. Each read is cached with a
- * tag; admin writes (Phase 3) call revalidateTag(contentTags.*) to refresh.
- * Swap backends by switching on CONTENT_BACKEND here.
+ * tag; admin writes call updateTag(contentTags.*) to refresh.
+ *
+ * The public site always reads the content files deployed with it, whatever
+ * CONTENT_BACKEND says: that setting only chooses where the writer's desk reads
+ * and saves (./backend.ts). With the GitHub backend, saves reach readers by
+ * being merged and redeployed, which brings the new files along.
  */
-
-function createRepositories(): Repositories {
-  const backend = process.env.CONTENT_BACKEND ?? "fs";
-  switch (backend) {
-    case "fs":
-      return createFsRepositories();
-    default:
-      throw new Error(`Unknown CONTENT_BACKEND "${backend}"`);
-  }
-}
-
-const repos = createRepositories();
+const repos: Repositories = createFsRepositories();
 
 export const contentTags = {
   stories: "stories",

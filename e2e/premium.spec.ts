@@ -25,7 +25,7 @@ test("visitors get the teaser and a way to sign in, never the rest", async ({ pa
 });
 
 test("signed-in readers without a membership are told memberships are coming", async ({ page }) => {
-  await signIn(page, "Enter as a reader");
+  await signIn(page, "Sign in as a test reader");
   await expect(page).toHaveURL(new RegExp(`${STORY}$`));
   await expect(page.getByText("Once they open, you’ll be able to read every premium tale")).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: "Sign in" })).toHaveCount(0);

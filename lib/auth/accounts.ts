@@ -6,9 +6,8 @@ import { createSession } from "./session";
 import type { SessionProvider } from "./token";
 import { rolePolicy } from "./viewer";
 
-/** The shared demo reader: anyone can use it to try the reader experience. */
-export const DEMO_READER = { id: "demo-reader", name: "Guest reader", email: "reader@demo.local" } as const;
 /** Simulated accounts for local development and tests (see devWriterAllowed). */
+export const DEV_READER = { id: "dev-reader", name: "Test reader", email: "reader@dev.local" } as const;
 export const DEV_WRITER = { id: DEV_WRITER_ID, name: "Test writer", email: "writer@dev.local" } as const;
 export const DEV_ADMIN = { id: DEV_ADMIN_ID, name: "Test admin", email: "admin@dev.local" } as const;
 /** Demo reader with a simulated membership (see demoMembershipEnabled). */

@@ -67,8 +67,9 @@ decisions: `docs/ARCHITECTURE.md`.
   admin = GitHub login in `ADMIN_GITHUB_LOGINS`; writer = stored `user.writer.status === "approved"`
   (requests and decisions: `lib/auth/writers.ts`, admin page `/admin/writers`); everyone else reads.
   Test accounts (dev-writer, dev-admin, dev-applicant-*) only with `AUTH_ALLOW_DEV_WRITER=1`, never on Vercel production.
-- Sign-in: Google and GitHub via arctic, one shared flow in `lib/auth/oauth.ts` (`?intent=reader|writer`).
-  The sign-in page only signs in. New writers join only through the admin's invite link (`/join/<secret>`,
+- Sign-in: one page, Google and GitHub via arctic, one shared flow in `lib/auth/oauth.ts`; without `?next=`
+  it lands by role (`landingFor`: writers/admin → /admin, readers → /stories). No guest account: visitors
+  read as anonymous. The sign-in page only signs in. New writers join only through the admin's invite link (`/join/<secret>`,
   secret in Redis, shown and replaced on `/admin/writers`); a sign-in carrying a valid invite files the
   request (`requestWriterAccessWithInvite`). Account ids are `github:<id>` / `google:<sub>`; no account linking.
 - Stories carry `authorId` + `authorName` (byline). `canEditStory` (`lib/auth/policy.ts`): writers only

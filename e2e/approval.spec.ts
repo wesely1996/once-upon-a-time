@@ -42,9 +42,9 @@ test.afterAll(async () => {
 
 test("the sign-in page only signs in: new writers need the admin's invite", async ({ page }) => {
   await page.goto("/login");
-  const writers = page.getByRole("region", { name: "Writers" });
-  await expect(writers).toContainText("New writers join by invitation");
-  await expect(writers.getByRole("button", { name: /ask to write/i })).toHaveCount(0);
+  const main = page.getByRole("main");
+  await expect(main).toContainText("New writers join by invitation");
+  await expect(main.getByRole("button", { name: /ask to write|enter as a reader/i })).toHaveCount(0);
 
   // A made-up invite doesn't open anything.
   await page.goto("/join/not-the-real-invite");

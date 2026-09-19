@@ -128,19 +128,19 @@ lib/content/          content API, schemas, queries, validation, storage adapter
 lib/auth/             access policy (who can read premium stories)
 lib/mdx/              MDX rendering and story components
 lib/kv/, lib/users/   runtime store and account models
-scripts/              CLI tools (content validation)
+scripts/              CLI tools (content validation, database export)
 docs/ARCHITECTURE.md  full blueprint and decisions
 ```
 
 ## Deployment
 
-The site runs on Vercel. The writer's desk on the live site publishes through GitHub: each save
-is a commit on `content/desk`, checked and merged into `main` by the *Publish content* workflow,
-then deployed. Setup and costs: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The site runs on Vercel at <https://vermunt.vercel.app>. On the live site, stories are stored in
+the Upstash database: a save from the writer's desk is live within seconds, and the edit page keeps
+the last 20 versions of each story for restoring. Setup and costs: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 Pages and components never read files directly. They go through `@/lib/content`,
-which sits on swappable storage adapters (local files today; GitHub commits in
-production; Google Sheets or a database later). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+which sits on swappable storage adapters (local files for development; the database in
+production). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Roadmap
 

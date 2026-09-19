@@ -1,110 +1,89 @@
 # Deploying to Vercel
 
-How the live site is put together, and the one-time setup. Everything here is on free plans.
+How the live site is put together, and the setup behind it. Everything here is on free plans.
 
-## How publishing works
+The live site: **<https://vermunt.vercel.app>** (Vercel team `ni-t1`, project `once-upon-a-time`).
+
+## How it fits together
 
 ```
 Writer's desk (live site)
-   │  save = one commit
+   │  save: checked (schema, links, era, the text renders), then one atomic write
    ▼
-content/desk branch ──► pull request "Content from the writer's desk"
-                          │  workflow "Publish content":
-                          │   1. only data/, content/, public/covers/ changed?
-                          │   2. npm run validate:content
-                          │   3. npm run build (every story page renders)
-                          │   4. merge into main (merge commit)
-                          ▼
-                        main ──► Vercel deploys ──► live, about 2–4 minutes after saving
+Upstash Redis ─ stories, their text, the last 20 versions of each ─► pages refresh at once
+Vercel Blob   ─ cover images
+repository    ─ nations, eras, maps (data/*.json), and the stories the database started from
 ```
 
-Nothing reaches `main` without a pull request. Code changes go through normal pull requests,
-checked by the **CI** workflow (lint, types, unit tests, content, build, end-to-end and
-accessibility tests). Vercel gives every pull request its own preview address.
+- **Stories live in the database.** A save is live in the library within seconds; no pull
+  request, no redeploy. Every save keeps the version it replaced, and the edit page can restore
+  any of the last 20.
+- **Pages stay static and fast.** Reads are cached and tagged; a save refreshes only the pages it
+  affects, so the database is read when something changed, not on every visit.
+- **The database fills itself.** On first use, an empty database is filled from
+  `data/stories.json` and `content/stories/*.mdx`. After that the files are only a backup: bring
+  them up to date with `vercel env run -e production -- npm run content:export`, then commit the
+  result through a pull request.
+- **Code changes** go through pull requests, checked by the **CI** workflow (lint, types, unit
+  tests, content, build, end-to-end and accessibility tests). Merging into `main` deploys.
+  Preview deployments read the story files (the database and Blob store are production-only).
 
-## One-time setup
+## Setup (done once; kept here for reference)
 
-### 1. A production database (Upstash Redis, free)
-
-Keep local testing and the live site apart: the live site gets its own database. The easiest way
-is through Vercel, after step 3: in the project, **Storage → Create Database → Upstash (for Redis)**,
-**Free** plan, region US East, and connect it to the project. Vercel then adds `KV_REST_API_URL` and
-`KV_REST_API_TOKEN` to the project itself, and the app reads those names; nothing to copy.
-
-(Alternatively, create a second free database at <https://console.upstash.com> and add its REST URL
-and token as `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`.)
-
-### 2. A token that lets the site commit content (GitHub, free)
-
-1. Go to <https://github.com/settings/personal-access-tokens/new> (a **fine-grained** token).
-2. **Token name:** `once-upon-a-time content`. **Expiration:** up to a year; set a reminder to renew it.
-3. **Repository access:** *Only select repositories* → `once-upon-a-time`.
-4. **Permissions → Repository permissions:**
-   - **Contents:** Read and write
-   - **Pull requests:** Read and write
-   - (Metadata: Read-only is added automatically.) Nothing else.
-5. **Generate token** and copy it (shown once). This token can only touch this one repository.
-
-### 3. Import the project into Vercel
+### 1. Import the project into Vercel
 
 1. Sign up at <https://vercel.com/signup> with **Continue with GitHub** (Hobby plan is free).
-2. **Add New… → Project**, then import `wesely1996/once-upon-a-time`. Grant Vercel access to that
-   repository when GitHub asks.
-3. Framework preset: **Next.js** (detected). Leave build settings as they are.
-4. Before clicking **Deploy**, open **Environment Variables** and add the values from step 4 below.
-   (Or deploy first and add them under *Settings → Environment Variables*, then redeploy.)
+2. Give Vercel's GitHub app access to `wesely1996/once-upon-a-time` (GitHub → Settings →
+   Applications → Vercel → Configure), then import the repository. Next.js is detected; leave the
+   build settings as they are.
+3. Give the project a public address under **Settings → Domains**. The team address
+   (`…-ni-t1.vercel.app`) is behind Vercel's sign-in; this site uses `vermunt.vercel.app`.
 
-### 4. Environment variables (Vercel → Settings → Environment Variables)
+### 2. Storage (Vercel → Storage, or the CLI)
 
-Set these for the **Production** environment:
+Both connected to **Production only**, so local testing and previews never touch live data.
+
+- **Upstash for Redis**, Free plan. Adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+  `vercel integration add upstash/upstash-kv --plan free -e production --no-env-pull`
+- **Vercel Blob**, public store, for cover images. Adds `BLOB_READ_WRITE_TOKEN`.
+  `vercel blob create-store once-upon-a-time-covers --access public -e production`
+
+### 3. Environment variables (Vercel → Settings → Environment Variables, Production)
 
 | Name | Value |
 |---|---|
+| `CONTENT_BACKEND` | `redis` |
 | `AUTH_SECRET` | a **new** random value, not the local one: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
-| `AUTH_GITHUB_ID` | your OAuth app's Client ID |
-| `AUTH_GITHUB_SECRET` | a **new** client secret generated for production in the OAuth app |
+| `AUTH_GITHUB_ID` | the production OAuth app's Client ID |
+| `AUTH_GITHUB_SECRET` | that app's client secret |
 | `WRITER_GITHUB_LOGINS` | `wesely1996` |
-| `CONTENT_BACKEND` | `github` |
-| `GITHUB_CONTENT_TOKEN` | the token from step 2 |
-| `GITHUB_CONTENT_REPO` | `wesely1996/once-upon-a-time` |
 
-Never set `AUTH_ALLOW_DEV_WRITER` on Vercel (it's ignored in production anyway).
+Never set `AUTH_ALLOW_DEV_WRITER` or `DEMO_MEMBERSHIP` on Vercel: the first is ignored in
+production, the second gives anyone premium stories.
 
-Preview deployments (one per pull request) don't need any of these: they show the stories, and
-sign-in and the writer's desk are simply unavailable there.
+### 4. GitHub sign-in for the live site
 
-### 5. Point GitHub sign-in at the live site
+A separate OAuth app for production (GitHub → Settings → Developer settings → OAuth Apps), so
+the local one keeps its localhost callback:
 
-In the OAuth app (GitHub → Settings → Developer settings → OAuth Apps → *Once Upon a Time*):
+- **Homepage URL:** `https://vermunt.vercel.app`
+- **Callback URL:** `https://vermunt.vercel.app/auth/github/callback` (no wildcard matching)
 
-- **Homepage URL:** `https://<your-project>.vercel.app`
-- **Authorization callback URL:** keep `http://localhost:3000/auth/github/callback` and
-  **Add callback URL** `https://<your-project>.vercel.app/auth/github/callback`
+### 5. Redeploy and check
 
-### 6. Redeploy
-
-Vercel → Deployments → the latest one → **⋯ → Redeploy**, so the variables above take effect.
-
-The publish workflow needs no repository setting: it declares the write access it needs
-(`contents`, `pull-requests`) itself, so the repository default can stay read-only.
-
-### 7. Check it
-
-```bash
-vercel env pull .env.production.local
-```
-
-Optional; or simply open the site and:
+Changed variables take effect on the next deployment (Deployments → the latest → **Redeploy**,
+or `vercel redeploy <deployment-url> --target production`). Then:
 
 1. **Sign in → Sign in with GitHub** lands on the Writer's desk.
-2. Create a draft and save: the desk shows "Recent changes are on their way to the site",
-   and a pull request appears on GitHub.
-3. The **Publish content** check goes green and merges it, and Vercel deploys.
+2. Edit a story and save: the desk says "It's live in the library", and the story page shows the
+   change straight away.
+3. Save again: the first version appears under **Earlier versions** on the edit page.
 
 ## Costs and limits to know about
 
 - **Vercel Hobby** is free for personal, non-commercial sites. Once subscriptions or payments
   are added, the site needs **Vercel Pro**.
-- **Upstash Free:** 256 MB and 500K commands a month per account; far above what this site uses.
-- **GitHub Actions:** private repositories get 2,000 free minutes a month. A publish run takes
-  about 2 minutes, a full CI run about 6.
+- **Upstash Free:** 256 MB and 500K commands a month; the site reads the database only when
+  something has changed, so it uses a tiny fraction of that.
+- **Vercel Blob (Hobby):** a free allowance of storage and transfer, far above a few covers.
+- **GitHub Actions:** private repositories get 2,000 free minutes a month; a CI run takes about 6.

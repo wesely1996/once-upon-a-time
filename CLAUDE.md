@@ -22,9 +22,12 @@ decisions: `docs/ARCHITECTURE.md`.
 - `npm run test:e2e` — Playwright (desktop + mobile + accounts/writer) + axe, against a fresh production
   build on :3100 reading a throwaway copy of the content (`.e2e-content/`). Keep workers low.
 - `npm run build` — production build; must stay green
-- `npm run check:services` — verifies AUTH_* / GitHub / Upstash config from .env.local without printing secrets
+- `npm run check:services` — verifies AUTH_* / GitHub sign-in / Upstash / Blob config from .env.local without printing secrets
+- `vercel env run -e production -- npm run content:export` — copies the live database's stories into data/ and content/
+- Redis store integration test (opt-in, dev database, throwaway keys):
+  `CONTENT_REDIS_TEST=1 node --env-file=.env.local node_modules/vitest/vitest.mjs run store.redis`
 
-## Content model (file backend)
+## Content model (files; the database mirrors it)
 - `data/stories.json` — story metadata array (one row per story, Sheets/DB-shaped)
 - `content/stories/<story-id>.mdx` — story body; filename is the ULID, never the slug
 - `data/regions.json` (25 nations; provinces via parentId), `data/timeline.json` (eras),
@@ -65,12 +68,15 @@ decisions: `docs/ARCHITECTURE.md`.
 - Every admin page and Server Action calls `getWriterOrRedirect` / `assertWriter` itself.
 - Users + reader settings: `lib/users` (Upstash Redis; in-memory fallback in dev).
 - Writes: `app/admin/actions.ts` → `parseStoryForm` → `checkStoryMdx` → `getStoryWriter()`
-  (`lib/content/writer.ts`) → `buildStory` + `checkStory` (`lib/content/write.ts`) → `updateTag`.
+  (`lib/content/backend.ts`) → `buildStory` + `checkStory` (`lib/content/write.ts`) → `updateTag`.
   New writer backends implement `StoryWriter` and reuse `buildStory`/`checkStory`.
-- Backends: `lib/content/backend.ts` picks fs or github (CONTENT_BACKEND). The desk reads through
-  `getDeskContent()` (uncached, newest incl. unpublished); public pages use the cached reads in
-  `lib/content/index.ts`. GitHub saves commit to `content/desk` + PR; `.github/workflows/content-publish.yml`
-  checks (content-only paths, validate, build) and merges. Setup: `docs/DEPLOYMENT.md`.
+- Backends: `lib/content/backend.ts` picks fs or redis (CONTENT_BACKEND); both public reads and the desk
+  go through it. Production uses redis (`lib/content/adapters/kv`): stories, bodies and the last 20
+  versions per story in Upstash; saves are one Lua script guarded by a version number (retried on a race);
+  an empty database fills itself from the files; without Upstash (local, e2e) an in-memory store stands in,
+  never on Vercel. Covers: Vercel Blob (`adapters/blob`) or public/covers locally. Nations, eras and maps
+  always come from `data/`. `getStoryHistory()` + `restoreStoryVersion` restore a version (status kept).
+  `npm run content:export` copies the database back to files. Setup: `docs/DEPLOYMENT.md`.
 - Next keeps visited pages alive but hidden (<Activity>): reset state that must not survive a
   successful action (see `StoryForm`), and use visibility-aware selectors in Playwright.
 - Never name a form field `id`, `action` or `method` (DOM clobbering of form properties).

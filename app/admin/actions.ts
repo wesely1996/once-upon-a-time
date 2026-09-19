@@ -6,7 +6,9 @@ import { ulid } from "ulid";
 import { readCoverImage } from "@/lib/admin/cover";
 import { checkStoryMdx } from "@/lib/admin/mdx-check";
 import { parseStoryForm, storyFormError, type StoryFormState } from "@/lib/admin/story-form";
-import { assertWriter } from "@/lib/auth/viewer";
+import { authorOptions } from "@/lib/admin/authors";
+import { canEditStory } from "@/lib/auth/policy";
+import { assertWriter, getViewer } from "@/lib/auth/viewer";
 import { contentTags } from "@/lib/content";
 import type { CoverImage } from "@/lib/content/types";
 import {
@@ -16,15 +18,16 @@ import {
   StoryValidationError,
   type StoryDraft,
 } from "@/lib/content/write";
-import { getStoryHistory, getStoryWriter, WriterUnavailableError } from "@/lib/content/backend";
+import { getDeskContent, getStoryHistory, getStoryWriter, WriterUnavailableError } from "@/lib/content/backend";
 
 /**
  * Creates or updates a story from the writer's form. Server Actions are public
  * endpoints, so the writer check happens here, not just in the admin layout.
  */
 export async function saveStory(_: StoryFormState, formData: FormData): Promise<StoryFormState> {
+  let me;
   try {
-    await assertWriter();
+    me = await assertWriter();
   } catch {
     return storyFormError(formData, [], "Your writer session has ended. Sign in again in another tab, then save.");
   }
@@ -37,6 +40,21 @@ export async function saveStory(_: StoryFormState, formData: FormData): Promise<
 
   const isNew = !parsed.id;
   const id = parsed.id ?? ulid();
+
+  // Writers save only their own stories; admins any, and they choose who a story is credited to.
+  const viewer = await getViewer();
+  if (!isNew) {
+    const existing = await getDeskContent().stories.getById(id);
+    if (existing && !canEditStory(existing, viewer)) {
+      return storyFormError(formData, [], "This story belongs to another writer, so it can't be saved from your account.");
+    }
+  }
+  let author: StoryDraft["author"] = isNew ? { id: me.id, name: me.name ?? "Writer" } : undefined;
+  const requestedAuthor = String(formData.get("authorId") ?? "");
+  if (me.role === "admin" && requestedAuthor) {
+    author = (await authorOptions(me)).find((option) => option.id === requestedAuthor);
+    if (!author) return storyFormError(formData, [{ field: "authorId", message: "Choose one of the approved writers." }]);
+  }
 
   let writer;
   try {
@@ -66,7 +84,7 @@ export async function saveStory(_: StoryFormState, formData: FormData): Promise<
     nextCover = { ...cover.existing, alt: cover.alt, credit: cover.credit };
   }
 
-  const draft: StoryDraft = { ...parsed.draft, cover: nextCover };
+  const draft: StoryDraft = { ...parsed.draft, cover: nextCover, author };
   try {
     if (isNew) await writer.create(id, draft, parsed.body);
     else await writer.update(id, draft, parsed.body, parsed.expectedUpdatedAt ?? "");
@@ -91,6 +109,8 @@ export async function saveStory(_: StoryFormState, formData: FormData): Promise<
 export async function restoreStoryVersion(formData: FormData): Promise<void> {
   await assertWriter();
   const id = String(formData.get("storyId") ?? "");
+  const current = await getDeskContent().stories.getById(id);
+  if (!current || !canEditStory(current, await getViewer())) redirect("/admin");
   const savedAt = String(formData.get("savedAt") ?? "");
   const expectedUpdatedAt = String(formData.get("expectedUpdatedAt") ?? "");
   const history = getStoryHistory();

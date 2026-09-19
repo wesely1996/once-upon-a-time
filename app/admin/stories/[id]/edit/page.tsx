@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NotAWriter } from "@/components/admin/not-a-writer";
+import { NotYourStory } from "@/components/admin/not-your-story";
 import { StatusLabel } from "@/components/admin/status-label";
 import { StoryForm } from "@/components/admin/story-form";
 import { StoryHistoryList } from "@/components/admin/story-history";
-import { getWriterOrRedirect } from "@/lib/auth/viewer";
+import { authorOptions, linkableStories } from "@/lib/admin/authors";
+import { canEditStory } from "@/lib/auth/policy";
+import { getViewer, getWriterOrRedirect } from "@/lib/auth/viewer";
 import { getDeskContent, getStoryHistory } from "@/lib/content/backend";
 
 export const metadata: Metadata = { title: "Edit story" };
@@ -25,7 +28,9 @@ const RESTORE_PROBLEMS: Record<string, string> = {
 
 export default async function EditStoryPage({ params, searchParams }: PageProps<"/admin/stories/[id]/edit">) {
   const { id } = await params;
-  if (!(await getWriterOrRedirect(`/admin/stories/${id}/edit`))) return <NotAWriter />;
+  const writer = await getWriterOrRedirect(`/admin/stories/${id}/edit`);
+  if (!writer) return <NotAWriter />;
+  const viewer = await getViewer();
 
   const desk = getDeskContent();
   const history = getStoryHistory();
@@ -39,6 +44,8 @@ export default async function EditStoryPage({ params, searchParams }: PageProps<
     searchParams,
   ]);
   if (!story) notFound();
+  if (!canEditStory(story, viewer)) return <NotYourStory authorName={story.authorName} />;
+  const authors = writer.role === "admin" ? await authorOptions(writer) : undefined;
   const saved = typeof query.saved === "string" ? SAVED[query.saved] : undefined;
   const restoreProblem = typeof query.restore === "string" ? RESTORE_PROBLEMS[query.restore] : undefined;
 
@@ -75,7 +82,9 @@ export default async function EditStoryPage({ params, searchParams }: PageProps<
         body={body ?? ""}
         regions={regions}
         timeline={timeline}
-        stories={stories.map(({ id, title, status }) => ({ id, title, status }))}
+        stories={linkableStories(stories, viewer)}
+        authors={authors}
+        defaultAuthorId={writer.id}
       />
       {revisions && <StoryHistoryList story={story} revisions={revisions} />}
     </div>

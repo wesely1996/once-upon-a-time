@@ -16,6 +16,9 @@ interface StoryFormProps {
   timeline: Timeline;
   /** Other stories that can be linked to. */
   stories: Pick<Story, "id" | "title" | "status">[];
+  /** Admins only: who the story can be credited to, and the default for a story without an author. */
+  authors?: { id: string; name: string }[];
+  defaultAuthorId?: string;
 }
 
 const LINK_KINDS = Object.keys(linkKindLabels) as StoryLinkKind[];
@@ -44,6 +47,8 @@ function StoryFormFields({
   regions,
   timeline,
   stories,
+  authors,
+  defaultAuthorId,
   onSavedAndHidden,
 }: StoryFormProps & { onSavedAndHidden: () => void }) {
   const [state, formAction, pending] = useActionState(saveStory, initialStoryFormState);
@@ -198,6 +203,19 @@ function StoryFormFields({
               </select>
             )}
           </Field>
+          {authors && (
+            <Field label="Written by" name="authorId" error={errors.authorId} hint="Only the writer and admins can edit it.">
+              {(props) => (
+                <select {...props} defaultValue={value("authorId", story?.authorId ?? defaultAuthorId)} className={inputClass}>
+                  {authors.map((author) => (
+                    <option key={author.id} value={author.id}>
+                      {author.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+          )}
           {access === "premium" && (
             <Field label="Free preview" name="teaserParagraphs" error={errors.teaserParagraphs} hint="Paragraphs non-members can read.">
               {(props) => (

@@ -5,6 +5,8 @@ import type { User, UserRepository } from "./types";
 
 const keys = {
   user: (id: string) => `user:${id}`,
+  /** Ids of accounts with a writer request, so the admin can list them. */
+  writerAccounts: "writer-accounts",
   readerSettings: (userId: string) => `reader-settings:${userId}`,
 };
 
@@ -16,7 +18,14 @@ export function createRedisUserRepository(redis: Redis): UserRepository {
     },
     async upsert(user) {
       await redis.set(keys.user(user.id), user);
+      if (user.writer) await redis.sadd(keys.writerAccounts, user.id);
       return user;
+    },
+    async listWriterAccounts() {
+      const ids = await redis.smembers(keys.writerAccounts);
+      if (ids.length === 0) return [];
+      const users = await redis.mget<(User | null)[]>(...ids.map(keys.user));
+      return users.filter((u): u is User => Boolean(u?.writer));
     },
     async getReaderSettings(userId) {
       const raw = await redis.get<unknown>(keys.readerSettings(userId));
@@ -42,6 +51,9 @@ export function createMemoryUserRepository(
     async upsert(user) {
       store.users.set(user.id, user);
       return user;
+    },
+    async listWriterAccounts() {
+      return [...store.users.values()].filter((u) => u.writer);
     },
     async getReaderSettings(userId) {
       return store.settings.get(userId) ?? null;

@@ -42,6 +42,11 @@ export function StoryView({ story, children, published, regions, timeline, notic
             {story.subtitle && (
               <p className="mx-auto mt-4 max-w-[36ch] font-display text-xl text-muted italic text-balance">{story.subtitle}</p>
             )}
+            {story.authorName && (
+              <p className="mt-5 font-display text-lg">
+                <span className="text-muted italic">Written by</span> {story.authorName}
+              </p>
+            )}
             <p className="mt-6 text-base text-muted">
               Set in{" "}
               {region ? (

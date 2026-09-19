@@ -18,6 +18,8 @@ export interface StoryDraft {
   access: AccessLevel;
   teaserParagraphs?: number;
   status: StoryStatus;
+  /** Who the story belongs to. Left out, a saved story keeps its author. */
+  author?: { id: string; name: string };
 }
 
 export interface FieldError {
@@ -122,6 +124,8 @@ export function buildStory({
     access: draft.access,
     teaserParagraphs: draft.access === "premium" ? draft.teaserParagraphs : undefined,
     status: draft.status,
+    authorId: draft.author?.id ?? existing?.authorId,
+    authorName: draft.author?.name || existing?.authorName,
     publishedAt: existing?.publishedAt ?? (draft.status === "published" ? now : undefined),
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
@@ -146,6 +150,7 @@ export function draftFromStory(story: Story): StoryDraft {
     access: story.access,
     teaserParagraphs: story.teaserParagraphs,
     status: story.status,
+    author: story.authorId ? { id: story.authorId, name: story.authorName ?? "" } : undefined,
   };
 }
 

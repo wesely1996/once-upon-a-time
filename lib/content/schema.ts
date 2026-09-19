@@ -61,6 +61,10 @@ export const storySchema = z.object({
   access: accessLevelSchema,
   teaserParagraphs: z.number().int().min(0).max(20).optional(),
   status: storyStatusSchema,
+  /** The writer's account id. Only they (and admins) can edit the story. */
+  authorId: z.string().min(1).max(200).optional(),
+  /** Their name as shown in the byline, kept from when the story was written. */
+  authorName: z.string().min(1).max(120).optional(),
   publishedAt: z.iso.datetime().optional(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),

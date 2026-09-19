@@ -1,0 +1,97 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+// One applicant goes through approval, writing and withdrawal, in order.
+test.describe.configure({ mode: "serial" });
+
+async function signInWithTestAccount(browser: Browser, button: string) {
+  const page = await browser.newPage();
+  await page.goto("/login?next=%2Fadmin");
+  await page.getByRole("button", { name: button }).click();
+  await page.waitForURL((url) => url.pathname === "/admin");
+  return page;
+}
+
+const storyForm = (page: Page) => page.getByRole("main").locator("form").filter({ visible: true, has: page.getByLabel("Title", { exact: true }) });
+
+let applicant: Page;
+let admin: Page;
+let applicantName = "";
+let storyEditUrl = "";
+const title = `The Ferryman's Debt ${Date.now().toString(36)}`;
+
+test.afterAll(async () => {
+  await applicant?.close();
+  await admin?.close();
+});
+
+test("a new writer waits for the admin, who approves them", async ({ browser }) => {
+  applicant = await signInWithTestAccount(browser, "Ask to write, as a new account");
+  await expect(applicant.getByRole("heading", { name: "Your request to write is waiting" })).toBeVisible();
+  applicantName = ((await applicant.getByRole("navigation", { name: "Main" }).textContent()) ?? "").match(/New writer [0-9a-f]{8}/)?.[0] ?? "";
+  expect(applicantName).not.toBe("");
+  // Nothing at the desk works yet, not even a direct link.
+  await applicant.goto("/admin/stories/new");
+  await expect(applicant.getByRole("heading", { name: "Your request to write is waiting" })).toBeVisible();
+
+  admin = await signInWithTestAccount(browser, "Sign in as the admin");
+  const desk = admin.getByRole("navigation", { name: "Writer's desk" });
+  await expect(desk.getByRole("link", { name: /Writers \d+ requests? waiting/ })).toBeVisible();
+  await desk.getByRole("link", { name: /^Writers/ }).click();
+  const waiting = admin.getByRole("region", { name: "Waiting for you" });
+  await expect(waiting).toContainText(applicantName);
+  await waiting.getByRole("button", { name: `Approve: ${applicantName}` }).click();
+  await expect(admin.getByRole("status")).toContainText(`${applicantName} can now write.`);
+  await expect(admin.getByRole("region", { name: "Writers" })).toContainText(applicantName);
+});
+
+test("an approved writer publishes under their own name", async () => {
+  await applicant.goto("/admin");
+  await expect(applicant.getByRole("heading", { name: "Your stories" })).toBeVisible();
+  await expect(applicant.getByText("You haven’t written a story yet.")).toBeVisible();
+  // Other writers' stories aren't on their desk.
+  await expect(applicant.getByText("The Last Lamp of Varrow")).toHaveCount(0);
+
+  await applicant.goto("/admin/stories/new");
+  const form = storyForm(applicant);
+  await form.getByLabel("Title", { exact: true }).fill(title);
+  await form.getByLabel("Story", { exact: true }).fill("The ferryman of the Ashen Reach never took coin twice from the same traveller.");
+  await form.getByLabel("Era").selectOption("age-of-crowns");
+  await form.getByLabel(/^Year/).fill("1246");
+  await form.getByLabel("Region").selectOption("silka");
+  await expect(form.getByLabel("Written by")).toHaveCount(0);
+  await form.getByLabel("Status").selectOption("published");
+  await form.getByRole("button", { name: "Publish" }).click();
+  await expect(applicant).toHaveURL(/\/edit\?saved=created$/);
+  storyEditUrl = applicant.url().replace(/\?.*$/, "");
+
+  await applicant.goto("/stories");
+  await applicant.getByRole("link", { name: title, exact: true }).click();
+  await expect(applicant.getByRole("main")).toContainText(`Written by ${applicantName}`);
+});
+
+test("writers can't open each other's stories; the admin can open any", async ({ browser }) => {
+  const other = await signInWithTestAccount(browser, "Sign in as a writer");
+  await other.goto(storyEditUrl);
+  await expect(other.getByRole("heading", { name: "This story isn’t yours to edit" })).toBeVisible();
+  await expect(other.getByText(`It was written by ${applicantName}.`)).toBeVisible();
+  await other.goto(`${storyEditUrl.replace(/\/edit$/, "")}/preview`);
+  await expect(other.getByRole("heading", { name: "This story isn’t yours to edit" })).toBeVisible();
+  await other.close();
+
+  await admin.goto("/admin");
+  const row = admin.getByRole("row").filter({ hasText: title });
+  await expect(row).toContainText(applicantName);
+  await admin.goto(storyEditUrl);
+  await expect(storyForm(admin).getByLabel("Written by")).toHaveValue(/^dev-applicant-/);
+});
+
+test("withdrawing access closes the desk, and the stories stay", async () => {
+  await admin.goto("/admin/writers");
+  await admin.getByRole("button", { name: `Withdraw access: ${applicantName}` }).click();
+  await expect(admin.getByRole("status")).toContainText(`${applicantName} can no longer write.`);
+
+  await applicant.goto("/admin");
+  await expect(applicant.getByText("Your access to the writer’s desk has been withdrawn")).toBeVisible();
+  await applicant.goto("/stories");
+  await expect(applicant.getByRole("link", { name: title, exact: true })).toBeVisible();
+});

@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { demoMembershipEnabled, devWriterAllowed, githubOAuth } from "@/lib/auth/config";
+import { demoMembershipEnabled, devWriterAllowed, githubOAuth, googleOAuth } from "@/lib/auth/config";
 import { safeReturnPath } from "@/lib/auth/redirects";
-import { enterAsReader, signInAsWriter, tryMembership } from "./actions";
+import { enterAsReader, signInAsTestAccount, tryMembership } from "./actions";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 const ERRORS: Record<string, string> = {
-  "writer-unavailable": "Writer sign-in isn't set up on this site yet. Configure GitHub sign-in to enable it.",
+  "writer-unavailable": "Writer sign-in isn't set up on this site yet.",
+  "github-unavailable": "GitHub sign-in isn't set up on this site.",
+  "google-unavailable": "Google sign-in isn't set up on this site.",
   "github-state": "The GitHub sign-in expired or was started in another tab. Try again.",
+  "google-state": "The Google sign-in expired or was started in another tab. Try again.",
   "github-exchange": "GitHub didn't confirm the sign-in. Try again.",
+  "google-exchange": "Google didn't confirm the sign-in. Try again.",
   "github-profile": "GitHub didn't share your profile. Try again.",
-  "not-a-writer": "You're signed in as a reader. That GitHub account isn't on the writers list.",
+  "google-profile": "Google didn't share your profile. Try again.",
 };
+
+const primary = "inline-block rounded-md bg-accent px-5 py-2.5 text-center font-medium text-bg hover:opacity-90";
+const secondary = "inline-block rounded-md border border-accent px-5 py-2.5 text-center font-medium text-accent hover:bg-accent hover:text-bg";
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
@@ -25,12 +32,36 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   );
 }
 
+/** Links that start Google or GitHub sign-in, for reading or for writing. */
+function ProviderLinks({ intent, next, className }: { intent: "reader" | "writer"; next: string; className: string }) {
+  const href = (provider: string) => {
+    const params = new URLSearchParams({ intent });
+    if (next) params.set("next", next);
+    return `/auth/${provider}?${params}`;
+  };
+  return (
+    <>
+      {googleOAuth() && (
+        <a href={href("google")} className={className}>
+          Continue with Google
+        </a>
+      )}
+      {githubOAuth() && (
+        <a href={href("github")} className={className}>
+          Continue with GitHub
+        </a>
+      )}
+    </>
+  );
+}
+
 async function SignInOptions({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
   const params = await searchParams;
   const next = safeReturnPath(typeof params.next === "string" ? params.next : undefined, "");
   const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
-  const writerMethod = devWriterAllowed() ? "dev" : githubOAuth() ? "github" : null;
   const membership = demoMembershipEnabled();
+  const testAccounts = devWriterAllowed();
+  const writerSignIn = Boolean(googleOAuth() || githubOAuth());
 
   return (
     <>
@@ -45,15 +76,18 @@ async function SignInOptions({ searchParams }: Pick<PageProps<"/login">, "search
             Readers
           </h2>
           <p className="mt-3 flex-1 leading-relaxed">
-            Try the library with the shared guest reader account. Your reading settings are kept with the account, so
-            they follow you from device to device.
+            Sign in to keep your reading settings with your account, so they follow you from device to device. Or look
+            around as a guest.
           </p>
-          <form action={enterAsReader} className="mt-6">
-            <input type="hidden" name="next" value={next} />
-            <button type="submit" className="rounded-md bg-accent px-5 py-2.5 font-medium text-bg hover:opacity-90">
-              Enter as a reader
-            </button>
-          </form>
+          <div className="mt-6 flex flex-col gap-3">
+            <ProviderLinks intent="reader" next={next} className={primary} />
+            <form action={enterAsReader}>
+              <input type="hidden" name="next" value={next} />
+              <button type="submit" className={writerSignIn ? `${secondary} w-full` : primary}>
+                Enter as a reader
+              </button>
+            </form>
+          </div>
         </section>
 
         {membership && (
@@ -66,7 +100,7 @@ async function SignInOptions({ searchParams }: Pick<PageProps<"/login">, "search
             </p>
             <form action={tryMembership} className="mt-6">
               <input type="hidden" name="next" value={next} />
-              <button type="submit" className="rounded-md bg-accent px-5 py-2.5 font-medium text-bg hover:opacity-90">
+              <button type="submit" className={primary}>
                 Try a membership
               </button>
             </form>
@@ -78,23 +112,28 @@ async function SignInOptions({ searchParams }: Pick<PageProps<"/login">, "search
             Writers
           </h2>
           <p className="mt-3 flex-1 leading-relaxed">
-            Write, edit and publish stories from the writer&rsquo;s desk.
-            {writerMethod === "github" && " You'll sign in with your GitHub account."}
-            {writerMethod === "dev" && " This site uses a local test writer account; no password needed."}
+            Write your own tales of Vermunt at the writer&rsquo;s desk. New writers are approved by the site&rsquo;s admin
+            before they can start; sign in and your request is sent.
           </p>
-          {writerMethod ? (
-            <form action={signInAsWriter} className="mt-6">
-              <input type="hidden" name="next" value={next} />
-              <button
-                type="submit"
-                className="rounded-md border border-accent px-5 py-2.5 font-medium text-accent hover:bg-accent hover:text-bg"
-              >
-                {writerMethod === "github" ? "Sign in with GitHub" : "Sign in as a writer"}
-              </button>
-            </form>
-          ) : (
-            <p className="mt-6 text-sm text-muted">Writer sign-in isn&rsquo;t available on this site yet.</p>
-          )}
+          <div className="mt-6 flex flex-col gap-3">
+            <ProviderLinks intent="writer" next={next} className={secondary} />
+            {testAccounts && (
+              <form action={signInAsTestAccount} className="flex flex-col gap-3">
+                <input type="hidden" name="next" value={next} />
+                <p className="text-sm text-muted">Test accounts on this machine, no password needed:</p>
+                <button type="submit" name="account" value="writer" className={secondary}>
+                  Sign in as a writer
+                </button>
+                <button type="submit" name="account" value="admin" className={secondary}>
+                  Sign in as the admin
+                </button>
+                <button type="submit" name="account" value="applicant" className={secondary}>
+                  Ask to write, as a new account
+                </button>
+              </form>
+            )}
+            {!writerSignIn && !testAccounts && <p className="text-sm text-muted">Writer sign-in isn&rsquo;t available on this site yet.</p>}
+          </div>
         </section>
       </div>
     </>

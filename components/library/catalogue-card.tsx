@@ -46,6 +46,7 @@ export function CatalogueCard({ story, regions, timeline, headingLevel: Heading 
           </Heading>
           <p className="mt-2 max-w-prose leading-relaxed text-pretty">{story.subtitle ?? story.excerpt}</p>
           <p className="mt-3 flex flex-wrap gap-x-4 text-sm text-muted">
+            {story.authorName && <span>By {story.authorName}</span>}
             <span>{story.readingMinutes} min read</span>
             {story.access === "premium" && <PremiumBadge />}
           </p>

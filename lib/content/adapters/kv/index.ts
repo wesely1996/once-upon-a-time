@@ -106,7 +106,9 @@ export function createKvContent(store: ContentStore, options: KvContentOptions) 
       if (!revision) throw new StoryNotFoundError(id);
       const current = (await snapshot()).stories.find((s) => s.id === id);
       if (!current) throw new StoryNotFoundError(id);
-      return save(id, { ...draftFromStory(revision.story), status: current.status }, revision.body, expectedUpdatedAt);
+      // Restoring changes the text and details, never who the story belongs to or whether it's published.
+      const author = current.authorId ? { id: current.authorId, name: current.authorName ?? "" } : undefined;
+      return save(id, { ...draftFromStory(revision.story), status: current.status, author }, revision.body, expectedUpdatedAt);
     },
   };
 

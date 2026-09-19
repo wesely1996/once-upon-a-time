@@ -30,7 +30,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run validate:content
+      # Build as production is configured (publishing through GitHub; no token is needed to build).
       - run: npm run build
+        env:
+          CONTENT_BACKEND: github
+          GITHUB_CONTENT_REPO: ${{ github.repository }}
 
   e2e:
     name: End-to-end and accessibility

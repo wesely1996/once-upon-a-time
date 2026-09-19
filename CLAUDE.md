@@ -54,8 +54,12 @@ decisions: `docs/ARCHITECTURE.md`.
 - Sessions: signed JWT cookie (`lib/auth/token.ts`, jose, HS256, 7 days) via `lib/auth/session.ts`.
   No auth framework. GitHub OAuth for writers via arctic (`app/auth/github/*`).
 - `getViewer()` (`lib/auth/viewer.ts`) reads cookies: only call it inside <Suspense>, a route handler,
-  a Server Action, or a route with `instant = false` (the admin routes). Story pages stay static and
-  use `ANONYMOUS` until Phase 5.
+  a Server Action, or a route with `instant = false` (the admin routes).
+- Premium stories: the page (and the teaser) is static; `PremiumRemainder`
+  (`components/reader/premium-remainder.tsx`) streams inside <Suspense>, checks `canReadFull` and only then
+  fetches the rest of the text. Free stories have no per-reader part.
+- `DEMO_MEMBERSHIP=1` adds "Try a membership" (a guest account with a simulated active membership).
+  Off by default; turning it on in production gives anyone premium access.
 - Writer role is re-checked on every request (`effectiveRole`): allowlist `WRITER_GITHUB_LOGINS`, or the
   simulated writer when `AUTH_ALLOW_DEV_WRITER=1` (never on Vercel production).
 - Every admin page and Server Action calls `getWriterOrRedirect` / `assertWriter` itself.

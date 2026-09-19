@@ -5,7 +5,8 @@ export type Role = "reader" | "writer";
 export interface Subscription {
   plan: "premium";
   status: "active" | "trialing" | "past_due" | "canceled";
-  provider: "stripe";
+  /** "demo" marks the simulated membership used before payments exist. */
+  provider: "stripe" | "demo";
   customerId: string;
   currentPeriodEnd: string;
 }

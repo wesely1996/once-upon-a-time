@@ -24,11 +24,15 @@ accessibility tests). Vercel gives every pull request its own preview address.
 
 ## One-time setup
 
-### 1. A second, production database (Upstash, free)
+### 1. A production database (Upstash Redis, free)
 
-Keep local testing and the live site apart. In <https://console.upstash.com>, **Create Database**:
-name `once-upon-a-time-prod`, same region as before (US East is close to Vercel's default),
-**Free** plan. Keep its **REST URL** and **REST token** for step 4.
+Keep local testing and the live site apart: the live site gets its own database. The easiest way
+is through Vercel, after step 3: in the project, **Storage → Create Database → Upstash (for Redis)**,
+**Free** plan, region US East, and connect it to the project. Vercel then adds `KV_REST_API_URL` and
+`KV_REST_API_TOKEN` to the project itself, and the app reads those names; nothing to copy.
+
+(Alternatively, create a second free database at <https://console.upstash.com> and add its REST URL
+and token as `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`.)
 
 ### 2. A token that lets the site commit content (GitHub, free)
 
@@ -57,8 +61,6 @@ Set these for the **Production** environment:
 | Name | Value |
 |---|---|
 | `AUTH_SECRET` | a **new** random value, not the local one: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
-| `UPSTASH_REDIS_REST_URL` | from step 1 |
-| `UPSTASH_REDIS_REST_TOKEN` | from step 1 |
 | `AUTH_GITHUB_ID` | your OAuth app's Client ID |
 | `AUTH_GITHUB_SECRET` | a **new** client secret generated for production in the OAuth app |
 | `WRITER_GITHUB_LOGINS` | `wesely1996` |
@@ -79,11 +81,12 @@ In the OAuth app (GitHub → Settings → Developer settings → OAuth Apps → 
 - **Authorization callback URL:** keep `http://localhost:3000/auth/github/callback` and
   **Add callback URL** `https://<your-project>.vercel.app/auth/github/callback`
 
-### 6. Let the publish workflow merge
+### 6. Redeploy
 
-Repository → **Settings → Actions → General → Workflow permissions**: choose
-**Read and write permissions**, then **Save**. (The workflow asks only for `contents` and
-`pull-requests` write access, and only on the writer's desk pull requests.)
+Vercel → Deployments → the latest one → **⋯ → Redeploy**, so the variables above take effect.
+
+The publish workflow needs no repository setting: it declares the write access it needs
+(`contents`, `pull-requests`) itself, so the repository default can stay read-only.
 
 ### 7. Check it
 

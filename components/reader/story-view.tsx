@@ -5,15 +5,12 @@ import { chronologicalNeighbors, resolveStoryLinks } from "@/lib/content/links";
 import type { Region, Story, Timeline } from "@/lib/content";
 import { LinkedStories } from "./linked-stories";
 import { PremiumBadge } from "./premium-badge";
-import { PremiumGate } from "./premium-gate";
-import { StoryBody } from "./story-body";
 import { StoryNav } from "./story-nav";
 
 interface StoryViewProps {
   story: Story;
-  /** The text to render: the full body, or a teaser when `truncated`. */
-  body: string;
-  truncated: boolean;
+  /** The story text (and, for premium stories, whatever follows the teaser). */
+  children: React.ReactNode;
   /** Published stories, for links, backlinks and chronology. */
   published: Story[];
   regions: Region[];
@@ -23,7 +20,7 @@ interface StoryViewProps {
 }
 
 /** The reading layout, shared by the public story page and the writer's preview. */
-export function StoryView({ story, body, truncated, published, regions, timeline, notice }: StoryViewProps) {
+export function StoryView({ story, children, published, regions, timeline, notice }: StoryViewProps) {
   const region = regions.find((r) => r.id === story.regionId);
   const era = timeline.eras.find((e) => e.id === story.timeline.eraId);
   const { outgoing, backlinks } = resolveStoryLinks(story, published);
@@ -67,8 +64,7 @@ export function StoryView({ story, body, truncated, published, regions, timeline
             </p>
           </header>
 
-          <StoryBody source={body} />
-          {truncated && <PremiumGate />}
+          {children}
         </article>
 
         <LinkedStories outgoing={outgoing} backlinks={backlinks} regions={regions} timeline={timeline} />

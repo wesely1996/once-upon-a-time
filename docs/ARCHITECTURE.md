@@ -85,4 +85,4 @@ Entitlements come from `User.subscription` (Stripe webhook → Redis, later).
 2. Reader UX: designed library + filters, atlas map, timeline, reading settings + themes, Playwright + axe ✅
 3. Auth (reader demo + writer), Redis user repo, account-synced reading settings, admin CRUD with fs writer ✅
 4. CI (`ci.yml`), publishing (`content-publish.yml` + GitHub writer), sitemap/robots/RSS, Vercel setup guide (`docs/DEPLOYMENT.md`) ✅
-5. Subscription readiness: policy, gated streaming body, premium UI
+5. Subscription readiness: per-reader streamed premium text, members notice, demo membership ✅

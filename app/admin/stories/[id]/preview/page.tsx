@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NotAWriter } from "@/components/admin/not-a-writer";
+import { StoryBody } from "@/components/reader/story-body";
 import { StoryView } from "@/components/reader/story-view";
 import { getWriterOrRedirect } from "@/lib/auth/viewer";
 import { getDeskContent } from "@/lib/content/backend";
@@ -36,7 +37,9 @@ export default async function PreviewStoryPage({ params }: PageProps<"/admin/sto
 
   return (
     <div className="-mx-4 -my-10 sm:-mx-6">
-      <StoryView story={story} body={body} truncated={false} published={published} regions={regions} timeline={timeline} notice={notice} />
+      <StoryView story={story} published={published} regions={regions} timeline={timeline} notice={notice}>
+        <StoryBody source={body} />
+      </StoryView>
     </div>
   );
 }

@@ -112,8 +112,7 @@ async function SignInOptions({ searchParams }: Pick<PageProps<"/login">, "search
             Writers
           </h2>
           <p className="mt-3 flex-1 leading-relaxed">
-            Write your own tales of Vermunt at the writer&rsquo;s desk. New writers are approved by the site&rsquo;s admin
-            before they can start; sign in and your request is sent.
+            Sign in to the writer&rsquo;s desk. New writers join by invitation: the site&rsquo;s admin sends you a link.
           </p>
           <div className="mt-6 flex flex-col gap-3">
             <ProviderLinks intent="writer" next={next} className={secondary} />
@@ -126,9 +125,6 @@ async function SignInOptions({ searchParams }: Pick<PageProps<"/login">, "search
                 </button>
                 <button type="submit" name="account" value="admin" className={secondary}>
                   Sign in as the admin
-                </button>
-                <button type="submit" name="account" value="applicant" className={secondary}>
-                  Ask to write, as a new account
                 </button>
               </form>
             )}

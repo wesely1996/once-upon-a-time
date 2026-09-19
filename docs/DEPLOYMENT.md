@@ -86,9 +86,10 @@ the local one keeps its localhost callback:
 
 ### Writers and the admin
 
-Anyone can sign in as a writer (Google or GitHub); that sends a request, and they can't write
-until the admin approves it under **Writer's desk → Writers** (the menu shows how many are
-waiting). The admin can also withdraw access later; the writer's stories stay published. Each
+New writers join only through the admin's invite link, shown (with Copy and "Make a new link")
+under **Writer's desk → Writers**. Opening it and signing in with Google or GitHub sends a request;
+they can't write until the admin approves it there (the menu shows how many are waiting). The
+sign-in page itself only signs people in. Declining makes the account a plain reader again. The admin can also withdraw access later; the writer's stories stay published. Each
 story belongs to its writer, who alone can edit it; the admin can edit any story and credit it to
 another writer ("Written by"). Stories saved before authorship existed have no byline until the
 admin saves them once (they're credited to the admin by default).

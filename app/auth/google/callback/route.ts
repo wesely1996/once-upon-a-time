@@ -15,7 +15,7 @@ interface GoogleClaims {
 export async function GET(request: NextRequest) {
   const config = googleOAuth();
   if (!config) return signInFailed(request, "google-unavailable");
-  const { code, codeVerifier, intent, next } = await takeOAuthCookies(request);
+  const { code, codeVerifier, intent, next, invite } = await takeOAuthCookies(request);
   if (!code || !codeVerifier) return signInFailed(request, "google-state");
 
   let claims: GoogleClaims;
@@ -40,5 +40,6 @@ export async function GET(request: NextRequest) {
     },
     intent,
     next,
+    invite,
   );
 }

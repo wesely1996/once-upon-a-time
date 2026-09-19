@@ -14,7 +14,7 @@ interface GitHubUser {
 export async function GET(request: NextRequest) {
   const config = githubOAuth();
   if (!config) return signInFailed(request, "github-unavailable");
-  const { code, intent, next } = await takeOAuthCookies(request);
+  const { code, intent, next, invite } = await takeOAuthCookies(request);
   if (!code) return signInFailed(request, "github-state");
 
   let profile: GitHubUser;
@@ -47,5 +47,6 @@ export async function GET(request: NextRequest) {
     },
     intent,
     next,
+    invite,
   );
 }

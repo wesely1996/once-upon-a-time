@@ -3,7 +3,14 @@ import { effectiveRole, entitlementsFor, type RolePolicy } from "@/lib/auth/role
 import type { SessionPayload } from "@/lib/auth/token";
 import { createMemoryUserRepository } from "./repository";
 import type { User } from "./types";
-import { decideWriterAccess, listWriterAccounts, requestWriterAccess } from "./writer-access";
+import {
+  currentWriterInvite,
+  decideWriterAccess,
+  isWriterInvite,
+  listWriterAccounts,
+  replaceWriterInvite,
+  requestWriterAccess,
+} from "./writer-access";
 
 const policy: RolePolicy = { devAccountsAllowed: false, adminLogins: new Set(["wesely1996"]) };
 const googleUser: User = { id: "google:1", email: "ada@example.com", name: "Ada", role: "reader", provider: "google", createdAt: "2026-09-19T00:00:00.000Z" };
@@ -75,5 +82,29 @@ describe("writer access", () => {
     await ready;
     expect(await requestWriterAccess(repo, guest.id)).toBeNull();
     expect((await repo.getById(guest.id))?.writer).toBeUndefined();
+  });
+});
+
+describe("the writer invite link", () => {
+  it("keeps one link until the admin makes a new one, which retires the old", async () => {
+    const { repo } = setup();
+    const first = await currentWriterInvite(repo);
+    expect(first).toMatch(/^[A-Za-z0-9_-]{32}$/);
+    expect(await currentWriterInvite(repo)).toBe(first);
+    expect(await isWriterInvite(repo, first)).toBe(true);
+
+    const second = await replaceWriterInvite(repo);
+    expect(second).not.toBe(first);
+    expect(await isWriterInvite(repo, second)).toBe(true);
+    expect(await isWriterInvite(repo, first)).toBe(false);
+  });
+
+  it("accepts nothing before a link exists, and nothing but the exact secret", async () => {
+    const { repo } = setup();
+    expect(await isWriterInvite(repo, "anything")).toBe(false);
+    const token = await currentWriterInvite(repo);
+    for (const wrong of [undefined, null, "", token.slice(1), `${token}x`, token.toUpperCase()]) {
+      expect(await isWriterInvite(repo, wrong)).toBe(false);
+    }
   });
 });

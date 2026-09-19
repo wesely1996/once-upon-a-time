@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { NotAWriter } from "@/components/admin/not-a-writer";
 import { StatusLabel } from "@/components/admin/status-label";
 import { StoryForm } from "@/components/admin/story-form";
+import { StoryHistoryList } from "@/components/admin/story-history";
 import { getWriterOrRedirect } from "@/lib/auth/viewer";
-import { contentBackend, getDeskContent } from "@/lib/content/backend";
+import { getDeskContent, getStoryHistory } from "@/lib/content/backend";
 
 export const metadata: Metadata = { title: "Edit story" };
 export const instant = false;
@@ -13,6 +14,13 @@ export const instant = false;
 const SAVED: Record<string, string> = {
   created: "Story created.",
   updated: "Changes saved.",
+  restored: "Earlier version restored. The version it replaced is in the list below.",
+};
+
+const RESTORE_PROBLEMS: Record<string, string> = {
+  conflict: "The story was changed after you opened this page, so nothing was restored. Look over the latest version, then try again.",
+  invalid: "That version can't be restored as it is: something it refers to has changed (another story may now use its address). Nothing was restored.",
+  missing: "That version is no longer kept, so nothing was restored.",
 };
 
 export default async function EditStoryPage({ params, searchParams }: PageProps<"/admin/stories/[id]/edit">) {
@@ -20,16 +28,19 @@ export default async function EditStoryPage({ params, searchParams }: PageProps<
   if (!(await getWriterOrRedirect(`/admin/stories/${id}/edit`))) return <NotAWriter />;
 
   const desk = getDeskContent();
-  const [story, body, stories, regions, timeline, query] = await Promise.all([
+  const history = getStoryHistory();
+  const [story, body, stories, regions, timeline, revisions, query] = await Promise.all([
     desk.stories.getById(id),
     desk.stories.getBody(id),
     desk.stories.list({ status: "any", sort: "title" }),
     desk.world.getRegions(),
     desk.world.getTimeline(),
+    history ? history.list(id) : null,
     searchParams,
   ]);
   if (!story) notFound();
   const saved = typeof query.saved === "string" ? SAVED[query.saved] : undefined;
+  const restoreProblem = typeof query.restore === "string" ? RESTORE_PROBLEMS[query.restore] : undefined;
 
   return (
     <div>
@@ -49,11 +60,12 @@ export default async function EditStoryPage({ params, searchParams }: PageProps<
       {saved && (
         <p role="status" className="mb-8 border-l-4 border-accent bg-surface px-4 py-3">
           {saved}
-          {story.status !== "published"
-            ? " Only writers can see it until it's published."
-            : contentBackend() === "github"
-              ? " It will be live in the library in a few minutes, once checked and deployed."
-              : " It's live in the library."}
+          {story.status !== "published" ? " Only writers can see it until it's published." : " It's live in the library."}
+        </p>
+      )}
+      {restoreProblem && (
+        <p role="alert" className="mb-8 border-l-4 border-rubric bg-surface px-4 py-3">
+          {restoreProblem}
         </p>
       )}
       {/* Keyed by version so a saved story remounts the form with fresh values. */}
@@ -65,6 +77,7 @@ export default async function EditStoryPage({ params, searchParams }: PageProps<
         timeline={timeline}
         stories={stories.map(({ id, title, status }) => ({ id, title, status }))}
       />
+      {revisions && <StoryHistoryList story={story} revisions={revisions} />}
     </div>
   );
 }

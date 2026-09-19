@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { StoryWriter } from "../../repository";
+import type { CoverStore, StoryWriter } from "../../repository";
 import { storyIdSchema } from "../../schema";
 import type { Story } from "../../types";
 import {
@@ -24,6 +24,7 @@ import { contentPaths, type ContentPaths } from "./paths";
 export function createFsStoryWriter(paths: ContentPaths = contentPaths, clock: () => Date = () => new Date()): StoryWriter {
   const world = createFsWorld(paths);
   const locked = createLock();
+  const covers = createFsCoverStore(paths);
 
   async function save(id: string, draft: StoryDraft, body: string, expectedUpdatedAt?: string): Promise<Story> {
     if (!storyIdSchema.safeParse(id).success) throw new StoryNotFoundError(id);
@@ -53,6 +54,16 @@ export function createFsStoryWriter(paths: ContentPaths = contentPaths, clock: (
     update: (id, draft, body, expectedUpdatedAt) => save(id, draft, body, expectedUpdatedAt),
 
     async saveCover(storyId, image) {
+      if (!storyIdSchema.safeParse(storyId).success) throw new StoryNotFoundError(storyId);
+      return covers.save(storyId, image);
+    },
+  };
+}
+
+/** Cover images as files in public/covers (local development only). */
+export function createFsCoverStore(paths: ContentPaths = contentPaths): CoverStore {
+  return {
+    async save(storyId, image) {
       if (!storyIdSchema.safeParse(storyId).success) throw new StoryNotFoundError(storyId);
       if (!/^(jpg|png|webp|avif)$/.test(image.extension)) throw new Error("Unsupported image type.");
       await mkdir(paths.coversDir, { recursive: true });

@@ -15,8 +15,6 @@ permissions:
 jobs:
   checks:
     name: Lint, types, tests, content, build
-    # Content-only pull requests from the writer's desk are checked by "Publish content".
-    if: github.head_ref != 'content/desk'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,11 +28,10 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run validate:content
-      # Build as production is configured (publishing through GitHub; no token is needed to build).
+      # Build as production is configured (stories from the database; here its in-memory stand-in).
       - run: npm run build
         env:
-          CONTENT_BACKEND: github
-          GITHUB_CONTENT_REPO: ${{ github.repository }}
+          CONTENT_BACKEND: redis
 
   e2e:
     name: End-to-end and accessibility

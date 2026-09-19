@@ -9,8 +9,14 @@ import { parseStoryForm, storyFormError, type StoryFormState } from "@/lib/admin
 import { assertWriter } from "@/lib/auth/viewer";
 import { contentTags } from "@/lib/content";
 import type { CoverImage } from "@/lib/content/types";
-import { StoryConflictError, StoryNotFoundError, StoryValidationError, type StoryDraft } from "@/lib/content/write";
-import { getStoryWriter, WriterUnavailableError } from "@/lib/content/backend";
+import {
+  CoversUnavailableError,
+  StoryConflictError,
+  StoryNotFoundError,
+  StoryValidationError,
+  type StoryDraft,
+} from "@/lib/content/write";
+import { getStoryHistory, getStoryWriter, WriterUnavailableError } from "@/lib/content/backend";
 
 /**
  * Creates or updates a story from the writer's form. Server Actions are public
@@ -50,7 +56,12 @@ export async function saveStory(_: StoryFormState, formData: FormData): Promise<
   if (cover.file) {
     const checked = await readCoverImage(cover.file);
     if (!checked.ok) return storyFormError(formData, [{ field: "cover", message: checked.message }]);
-    nextCover = { ...(await writer.saveCover(id, checked.image)), alt: cover.alt, credit: cover.credit };
+    try {
+      nextCover = { ...(await writer.saveCover(id, checked.image)), alt: cover.alt, credit: cover.credit };
+    } catch (error) {
+      if (error instanceof CoversUnavailableError) return storyFormError(formData, [{ field: "cover", message: error.message }]);
+      throw error;
+    }
   } else if (!cover.remove && cover.existing) {
     nextCover = { ...cover.existing, alt: cover.alt, credit: cover.credit };
   }
@@ -71,4 +82,32 @@ export async function saveStory(_: StoryFormState, formData: FormData): Promise<
   updateTag(contentTags.stories);
   updateTag(contentTags.story(id));
   redirect(`/admin/stories/${id}/edit?saved=${isNew ? "created" : "updated"}`);
+}
+
+/**
+ * Makes an earlier version of a story the current one (its status stays as it
+ * is). The version it replaces is kept in the history, so this can be undone.
+ */
+export async function restoreStoryVersion(formData: FormData): Promise<void> {
+  await assertWriter();
+  const id = String(formData.get("storyId") ?? "");
+  const savedAt = String(formData.get("savedAt") ?? "");
+  const expectedUpdatedAt = String(formData.get("expectedUpdatedAt") ?? "");
+  const history = getStoryHistory();
+  if (!history) redirect(`/admin/stories/${id}/edit`);
+
+  let problem: string | undefined;
+  try {
+    await history.restore(id, savedAt, expectedUpdatedAt);
+  } catch (error) {
+    if (error instanceof StoryConflictError) problem = "conflict";
+    else if (error instanceof StoryValidationError) problem = "invalid";
+    else if (error instanceof StoryNotFoundError) problem = "missing";
+    else throw error;
+  }
+  if (problem) redirect(`/admin/stories/${id}/edit?restore=${problem}`);
+
+  updateTag(contentTags.stories);
+  updateTag(contentTags.story(id));
+  redirect(`/admin/stories/${id}/edit?saved=restored`);
 }

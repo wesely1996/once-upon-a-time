@@ -7,7 +7,7 @@
 | Framework | Next.js 16 App Router + TypeScript, Cache Components enabled |
 | Styling | Tailwind v4 (CSS-variable theme tokens) + @tailwindcss/typography (Phase 1); shadcn/ui primitives restyled |
 | Content | Metadata in `data/*.json`, bodies in `content/stories/<id>.mdx` |
-| Production writes | **GitHub-commit writer**: each save is one commit on `content/desk` + a pull request; the *Publish content* workflow checks it (content-only paths, validation, build) and merges it with a merge commit → Vercel redeploys. Nothing reaches `main` without a PR |
+| Production writes | **Stories in Upstash Redis** (`CONTENT_BACKEND=redis`): a save is validated, written atomically (Lua script, optimistic version check) and refreshes the cached pages via `updateTag`, so it's live at once with no redeploy. The last 20 versions of each story are kept and restorable. The database fills itself from the repository files on first use; `npm run content:export` writes it back to files. Covers go to Vercel Blob. (Replaced the Phase 4 GitHub-commit writer, whose PR-and-redeploy cycle took minutes per save.) |
 | Deploy | **Vercel native Git integration**: preview per PR, production on `main` |
 | Runtime store | **Upstash Redis via Vercel Marketplace**, set up early: users, reader settings, later subscriptions |
 | Auth library | **Own session layer** (jose-signed cookie) + **arctic** for GitHub OAuth, instead of Auth.js (still beta in 2026) or Better Auth (needs a primary database). Everything behind `lib/auth` |
@@ -25,7 +25,7 @@ lib/content (index.ts)      cached + tagged read API ('use cache', cacheTag)
         │
 lib/content/repository.ts   StoryRepository / WorldRepository interfaces
         │
-lib/content/adapters/       fs (now) · github writer (Phase 4) · sheets/db (future)
+lib/content/adapters/       fs (development) · kv (Upstash Redis, production) · blob (covers)
 
 lib/auth    policy.ts → canReadFull(story, viewer)        (Phase 3/5)
 lib/users   User, Viewer, Entitlement, UserRepository     (Redis impl, Phase 3)
@@ -84,5 +84,6 @@ Entitlements come from `User.subscription` (Stripe webhook → Redis, later).
 1. MDX pipeline, `/stories` + `/stories/[slug]`, links/backlinks, teaser gating, Vitest, `validate-content` ✅
 2. Reader UX: designed library + filters, atlas map, timeline, reading settings + themes, Playwright + axe ✅
 3. Auth (reader demo + writer), Redis user repo, account-synced reading settings, admin CRUD with fs writer ✅
-4. CI (`ci.yml`), publishing (`content-publish.yml` + GitHub writer), sitemap/robots/RSS, Vercel setup guide (`docs/DEPLOYMENT.md`) ✅
+4. CI (`ci.yml`), sitemap/robots/RSS, Vercel setup guide (`docs/DEPLOYMENT.md`) ✅; live at vermunt.vercel.app
+5b. Stories in the database: instant saves, version history and restore, covers in Vercel Blob ✅
 5. Subscription readiness: per-reader streamed premium text, members notice, demo membership ✅

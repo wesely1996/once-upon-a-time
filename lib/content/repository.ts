@@ -21,17 +21,42 @@ export interface WorldRepository {
   getMaps(): Promise<RegionMap[]>;
 }
 
+export type CoverUpload = { bytes: Uint8Array; extension: string; width: number; height: number };
+
 /**
  * Writes. Implementations must validate with checkStory() and be all-or-nothing:
- * the fs writer writes the body before the index; the GitHub writer (Phase 4)
- * makes one commit. Archiving is a status change, never a delete.
+ * the fs writer writes the body before the index; the database writer stores a
+ * save in one transaction. Archiving is a status change, never a delete.
  */
 export interface StoryWriter {
   create(id: string, draft: StoryDraft, body: string): Promise<Story>;
   /** Fails with StoryConflictError if the story changed since `expectedUpdatedAt`. */
   update(id: string, draft: StoryDraft, body: string, expectedUpdatedAt: string): Promise<Story>;
   /** Stores a cover image and returns its public reference (alt text is added by the caller). */
-  saveCover(storyId: string, image: { bytes: Uint8Array; extension: string; width: number; height: number }): Promise<Omit<CoverImage, "alt">>;
+  saveCover(storyId: string, image: CoverUpload): Promise<Omit<CoverImage, "alt">>;
+}
+
+/** Where cover images are kept (public files locally, Vercel Blob in production). */
+export interface CoverStore {
+  save(storyId: string, image: CoverUpload): Promise<Omit<CoverImage, "alt">>;
+}
+
+/** A story as it was before a later save replaced it. */
+export interface StoryRevision {
+  /** When this version was saved (its updatedAt). */
+  savedAt: string;
+  story: Story;
+  body: string;
+}
+
+/** Earlier versions of each story (database backend only), newest first. */
+export interface StoryHistory {
+  list(id: string): Promise<StoryRevision[]>;
+  /**
+   * Saves an earlier version's text and details as the current version. The
+   * story keeps its current status: restoring never publishes or unpublishes.
+   */
+  restore(id: string, savedAt: string, expectedUpdatedAt: string): Promise<Story>;
 }
 
 export interface Repositories {

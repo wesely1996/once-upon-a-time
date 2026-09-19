@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { PremiumRemainder, PremiumRemainderPending } from "@/components/reader/premium-remainder";
+import { StoryBody } from "@/components/reader/story-body";
 import { StoryView } from "@/components/reader/story-view";
-import { canReadFull } from "@/lib/auth/policy";
-import { ANONYMOUS } from "@/lib/auth/viewer";
 import { getRegions, getStoryBody, getStoryBySlug, getTimeline, listStories } from "@/lib/content";
-import { DEFAULT_TEASER_PARAGRAPHS, splitTeaser } from "@/lib/content/teaser";
+import { DEFAULT_TEASER_PARAGRAPHS, splitStory } from "@/lib/content/teaser";
 
 // Every published slug is prerendered below, and content changes redeploy, so
 // an unknown slug is always a 404. Allowing this route to block lets that 404
@@ -39,12 +40,19 @@ export default async function StoryPage({ params }: PageProps<"/stories/[slug]">
   ]);
   if (body === null) throw new Error(`Story ${story.id} has no body file`);
 
-  // Gate on the server: a viewer without access never receives the full text.
-  // Story pages are static, so everyone is treated as anonymous here; Phase 5
-  // streams the body per viewer inside <Suspense> so members get the full text.
-  const { teaser, truncated } = canReadFull(story, ANONYMOUS)
-    ? { teaser: body, truncated: false }
-    : splitTeaser(body, story.teaserParagraphs ?? DEFAULT_TEASER_PARAGRAPHS);
-
-  return <StoryView story={story} body={teaser} truncated={truncated} published={published} regions={regions} timeline={timeline} />;
+  return (
+    <StoryView story={story} published={published} regions={regions} timeline={timeline}>
+      {story.access === "free" ? (
+        <StoryBody source={body} />
+      ) : (
+        <>
+          {/* The teaser is part of the static page; the rest depends on who is reading. */}
+          <StoryBody source={splitStory(body, story.teaserParagraphs ?? DEFAULT_TEASER_PARAGRAPHS).teaser} />
+          <Suspense fallback={<PremiumRemainderPending />}>
+            <PremiumRemainder story={story} />
+          </Suspense>
+        </>
+      )}
+    </StoryView>
+  );
 }

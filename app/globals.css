@@ -162,8 +162,14 @@ body {
   text-indent: 1.4em;
 }
 
+/* The rest of a premium story streams in as a second block; it carries on the
+   same text, so no second initial and the first paragraph is indented. */
+.story-body-continued > p:first-of-type {
+  text-indent: 1.4em;
+}
+
 /* The one flourish: a rubricated initial opens every story. */
-.story-body > p:first-of-type::first-letter {
+.story-body:not(.story-body-continued) > p:first-of-type::first-letter {
   float: left;
   font-family: var(--font-display);
   font-weight: 500;

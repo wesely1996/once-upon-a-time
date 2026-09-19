@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { demoMembershipEnabled, devWriterAllowed, githubOAuth, googleOAuth } from "@/lib/auth/config";
 import { safeReturnPath } from "@/lib/auth/redirects";
-import { enterAsReader, signInAsTestAccount, tryMembership } from "./actions";
+import { signInAsTestAccount, tryMembership } from "./actions";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 const ERRORS: Record<string, string> = {
-  "writer-unavailable": "Writer sign-in isn't set up on this site yet.",
   "github-unavailable": "GitHub sign-in isn't set up on this site.",
   "google-unavailable": "Google sign-in isn't set up on this site.",
   "github-state": "The GitHub sign-in expired or was started in another tab. Try again.",
@@ -23,7 +22,7 @@ const secondary = "inline-block rounded-md border border-accent px-5 py-2.5 text
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+    <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
       <h1 className="font-display text-4xl font-medium sm:text-5xl">Sign in</h1>
       <Suspense fallback={<p className="mt-10 text-muted">Loading sign-in options…</p>}>
         <SignInOptions searchParams={searchParams} />
@@ -32,94 +31,52 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   );
 }
 
-/** Links that start Google or GitHub sign-in, for reading or for writing. */
-function ProviderLinks({ intent, next, className }: { intent: "reader" | "writer"; next: string; className: string }) {
-  const href = (provider: string) => {
-    const params = new URLSearchParams({ intent });
-    if (next) params.set("next", next);
-    return `/auth/${provider}?${params}`;
-  };
-  return (
-    <>
-      {googleOAuth() && (
-        <a href={href("google")} className={className}>
-          Continue with Google
-        </a>
-      )}
-      {githubOAuth() && (
-        <a href={href("github")} className={className}>
-          Continue with GitHub
-        </a>
-      )}
-    </>
-  );
-}
-
 async function SignInOptions({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
   const params = await searchParams;
   const next = safeReturnPath(typeof params.next === "string" ? params.next : undefined, "");
   const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
-  const membership = demoMembershipEnabled();
-  const testAccounts = devWriterAllowed();
-  const writerSignIn = Boolean(googleOAuth() || githubOAuth());
+  const href = (provider: string) => `/auth/${provider}${next ? `?${new URLSearchParams({ next })}` : ""}`;
+  const providers = Boolean(googleOAuth() || githubOAuth());
 
   return (
     <>
       {error && (
-        <p role="alert" className="mt-6 max-w-prose border-l-4 border-rubric bg-surface px-4 py-3">
+        <p role="alert" className="mt-6 border-l-4 border-rubric bg-surface px-4 py-3">
           {error}
         </p>
       )}
-      <div className={`mt-10 grid gap-px overflow-hidden rounded-md border border-rule bg-rule ${membership ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
-        <section aria-labelledby="reader-heading" className="flex flex-col bg-bg p-6 sm:p-8">
-          <h2 id="reader-heading" className="font-display text-2xl font-medium">
-            Readers
-          </h2>
-          <p className="mt-3 flex-1 leading-relaxed">
-            Sign in to keep your reading settings with your account, so they follow you from device to device. Or look
-            around as a guest.
-          </p>
-          <div className="mt-6 flex flex-col gap-3">
-            <ProviderLinks intent="reader" next={next} className={primary} />
-            <form action={enterAsReader}>
-              <input type="hidden" name="next" value={next} />
-              <button type="submit" className={writerSignIn ? `${secondary} w-full` : primary}>
-                Enter as a reader
-              </button>
-            </form>
-          </div>
-        </section>
-
-        {membership && (
-          <section aria-labelledby="member-heading" className="flex flex-col bg-bg p-6 sm:p-8">
-            <h2 id="member-heading" className="font-display text-2xl font-medium">
-              Members
-            </h2>
-            <p className="mt-3 flex-1 leading-relaxed">
-              See what a membership will be like: a guest account that can read every premium tale in full.
-            </p>
-            <form action={tryMembership} className="mt-6">
-              <input type="hidden" name="next" value={next} />
-              <button type="submit" className={primary}>
-                Try a membership
-              </button>
-            </form>
-          </section>
+      <p className="mt-6 leading-relaxed">
+        Everything in the library is open to read without an account. Sign in to keep your reading settings on every
+        device, or to write if you&rsquo;re one of Vermunt&rsquo;s writers.
+      </p>
+      <div className="mt-8 flex flex-col gap-3">
+        {googleOAuth() && (
+          <a href={href("google")} className={primary}>
+            Continue with Google
+          </a>
         )}
+        {githubOAuth() && (
+          <a href={href("github")} className={primary}>
+            Continue with GitHub
+          </a>
+        )}
+        {!providers && <p className="text-muted">Sign-in isn&rsquo;t set up on this site yet.</p>}
+      </div>
+      <p className="mt-6 text-sm text-muted">New writers join by invitation: the site&rsquo;s admin sends you a link.</p>
 
-        <section aria-labelledby="writer-heading" className="flex flex-col bg-bg p-6 sm:p-8">
-          <h2 id="writer-heading" className="font-display text-2xl font-medium">
-            Writers
+      {(devWriterAllowed() || demoMembershipEnabled()) && (
+        <section aria-labelledby="test-heading" className="mt-12 border-t border-rule pt-8">
+          <h2 id="test-heading" className="font-display text-xl font-medium">
+            Test accounts
           </h2>
-          <p className="mt-3 flex-1 leading-relaxed">
-            Sign in to the writer&rsquo;s desk. New writers join by invitation: the site&rsquo;s admin sends you a link.
-          </p>
-          <div className="mt-6 flex flex-col gap-3">
-            <ProviderLinks intent="writer" next={next} className={secondary} />
-            {testAccounts && (
+          <p className="mt-2 text-sm text-muted">On this machine only, no password needed.</p>
+          <div className="mt-4 flex flex-col gap-3">
+            {devWriterAllowed() && (
               <form action={signInAsTestAccount} className="flex flex-col gap-3">
                 <input type="hidden" name="next" value={next} />
-                <p className="text-sm text-muted">Test accounts on this machine, no password needed:</p>
+                <button type="submit" name="account" value="reader" className={secondary}>
+                  Sign in as a test reader
+                </button>
                 <button type="submit" name="account" value="writer" className={secondary}>
                   Sign in as a writer
                 </button>
@@ -128,10 +85,17 @@ async function SignInOptions({ searchParams }: Pick<PageProps<"/login">, "search
                 </button>
               </form>
             )}
-            {!writerSignIn && !testAccounts && <p className="text-sm text-muted">Writer sign-in isn&rsquo;t available on this site yet.</p>}
+            {demoMembershipEnabled() && (
+              <form action={tryMembership}>
+                <input type="hidden" name="next" value={next} />
+                <button type="submit" className={`${secondary} w-full`}>
+                  Try a membership
+                </button>
+              </form>
+            )}
           </div>
         </section>
-      </div>
+      )}
     </>
   );
 }

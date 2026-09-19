@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { googleOAuth } from "@/lib/auth/config";
 import { beginOAuth, signInFailed } from "@/lib/auth/oauth";
 
-/** Starts Google sign-in (?intent=reader|writer&next=/path, plus &invite=… from a writer invite link). */
+/** Starts Google sign-in (?next=/path to return to; the invite page adds intent=writer&invite=…). */
 export async function GET(request: NextRequest) {
   const config = googleOAuth();
   if (!config) return signInFailed(request, "google-unavailable");

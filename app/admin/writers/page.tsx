@@ -14,7 +14,7 @@ const date = (iso?: string) => (iso ? dateFormat.format(new Date(iso)) : "");
 
 const DONE: Record<string, (name: string) => string> = {
   approved: (name) => `${name} can now write. They'll find the desk open next time they visit.`,
-  declined: (name) => `${name}'s request was declined.`,
+  declined: (name) => `${name}'s request was declined. They're a reader again, like any other.`,
   revoked: (name) => `${name} can no longer write. Their stories stay in the library.`,
 };
 
@@ -60,7 +60,7 @@ export default async function WritersPage({ searchParams }: PageProps<"/admin/wr
   const storyCount = (id: string) => stories.filter((s) => s.authorId === id).length;
   const pending = accounts.filter((u) => u.writer?.status === "pending");
   const approved = accounts.filter((u) => u.writer?.status === "approved");
-  const closed = accounts.filter((u) => u.writer?.status === "declined" || u.writer?.status === "revoked");
+  const withdrawn = accounts.filter((u) => u.writer?.status === "revoked");
   const done = typeof query.done === "string" ? DONE[query.done]?.(typeof query.name === "string" && query.name ? query.name : "The writer") : undefined;
 
   return (
@@ -128,22 +128,21 @@ export default async function WritersPage({ searchParams }: PageProps<"/admin/wr
         )}
       </section>
 
-      {closed.length > 0 && (
-        <section aria-labelledby="closed-heading" className="mt-12">
-          <h2 id="closed-heading" className="font-display text-xl font-medium">
-            Declined or withdrawn
+      {withdrawn.length > 0 && (
+        <section aria-labelledby="withdrawn-heading" className="mt-12">
+          <h2 id="withdrawn-heading" className="font-display text-xl font-medium">
+            Access withdrawn
           </h2>
           <ul className="mt-4 divide-y divide-rule border-y border-rule">
-            {closed.map((user) => (
+            {withdrawn.map((user) => (
               <li key={user.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                 <p>
                   <span className="font-medium">{user.name}</span>
                   <span className="block text-sm text-muted">
-                    {account(user)}. {user.writer?.status === "declined" ? "Declined" : "Access withdrawn"} on{" "}
-                    {date(user.writer?.decidedAt)}.
+                    {account(user)}. Withdrawn on {date(user.writer?.decidedAt)}.
                   </span>
                 </p>
-                <Decide user={user} decision="approved" label="Approve" quiet />
+                <Decide user={user} decision="approved" label="Restore access" quiet />
               </li>
             ))}
           </ul>

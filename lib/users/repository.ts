@@ -19,6 +19,7 @@ export function createRedisUserRepository(redis: Redis): UserRepository {
     async upsert(user) {
       await redis.set(keys.user(user.id), user);
       if (user.writer) await redis.sadd(keys.writerAccounts, user.id);
+      else await redis.srem(keys.writerAccounts, user.id);
       return user;
     },
     async listWriterAccounts() {

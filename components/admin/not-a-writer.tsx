@@ -16,8 +16,6 @@ export async function NotAWriter() {
   if (writer?.status === "pending") {
     heading = "Your request to write is waiting";
     message = `You asked on ${dateFormat.format(new Date(writer.requestedAt))}. The site’s admin approves new writers; once you’re approved, the desk opens here. Until then you can read everything in the library.`;
-  } else if (writer?.status === "declined") {
-    message = "Your request to write wasn’t approved. You can still read everything in the library.";
   } else if (writer?.status === "revoked") {
     message = "Your access to the writer’s desk has been withdrawn by the site’s admin. Your stories stay in the library.";
   } else if (user && canAskToWrite(user)) {

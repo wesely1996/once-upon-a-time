@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NotAWriter } from "@/components/admin/not-a-writer";
+import { NotYourStory } from "@/components/admin/not-your-story";
 import { StoryBody } from "@/components/reader/story-body";
 import { StoryView } from "@/components/reader/story-view";
-import { getWriterOrRedirect } from "@/lib/auth/viewer";
+import { canEditStory } from "@/lib/auth/policy";
+import { getViewer, getWriterOrRedirect } from "@/lib/auth/viewer";
 import { getDeskContent } from "@/lib/content/backend";
 
 export const metadata: Metadata = { title: "Preview" };
 export const instant = false;
 
-/** The story exactly as readers will see it, including drafts. Writers only. */
+/** The story exactly as readers will see it, including drafts. Its writer and admins only. */
 export default async function PreviewStoryPage({ params }: PageProps<"/admin/stories/[id]/preview">) {
   const { id } = await params;
   if (!(await getWriterOrRedirect(`/admin/stories/${id}/preview`))) return <NotAWriter />;
@@ -24,6 +26,7 @@ export default async function PreviewStoryPage({ params }: PageProps<"/admin/sto
     desk.world.getTimeline(),
   ]);
   if (!story || body === null) notFound();
+  if (!canEditStory(story, await getViewer())) return <NotYourStory authorName={story.authorName} />;
 
   const notice = (
     <p role="status" className="border-l-4 border-accent bg-surface px-4 py-3 text-base">

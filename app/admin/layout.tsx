@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { NotAWriter } from "@/components/admin/not-a-writer";
 import { getWriterOrRedirect } from "@/lib/auth/viewer";
+import { listWriterAccounts } from "@/lib/auth/writers";
 
 export const metadata: Metadata = {
   title: { default: "Writer's desk", template: "%s | Writer's desk" },
@@ -18,6 +19,8 @@ export const instant = false;
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const writer = await getWriterOrRedirect("/admin");
   if (!writer) return <NotAWriter />;
+  const isAdmin = writer.role === "admin";
+  const waiting = isAdmin ? (await listWriterAccounts()).filter((u) => u.writer?.status === "pending").length : 0;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -27,8 +30,20 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         </Link>
         <div className="flex items-baseline gap-6">
           <Link href="/admin" className="text-muted hover:text-accent">
-            All stories
+            {isAdmin ? "All stories" : "Your stories"}
           </Link>
+          {isAdmin && (
+            <Link href="/admin/writers" className="text-muted hover:text-accent">
+              Writers
+              {waiting > 0 && " "}
+              {waiting > 0 && (
+                <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-sm font-medium text-bg">
+                  {waiting}
+                  <span className="sr-only"> {waiting === 1 ? "request" : "requests"} waiting</span>
+                </span>
+              )}
+            </Link>
+          )}
           <Link href="/admin/stories/new" className="rounded-md bg-accent px-4 py-2 font-medium text-bg hover:opacity-90">
             New story
           </Link>

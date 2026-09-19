@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeStory } from "@/lib/content/test-fixtures";
 import type { Entitlement, Role, Viewer } from "@/lib/users/types";
-import { canReadFull } from "./policy";
+import { canEditStory, canReadFull } from "./policy";
 
 const user = (role: Role, entitlements: Entitlement[] = []): Viewer => ({
   kind: "user",
@@ -17,9 +17,30 @@ describe("canReadFull", () => {
     ["anonymous", { kind: "anonymous" } as Viewer, true, false],
     ["reader", user("reader"), true, false],
     ["subscriber", user("reader", ["read:premium"]), true, true],
-    ["writer", user("writer"), true, true],
+    ["writer", user("writer", ["write:stories", "read:premium"]), true, true],
   ])("%s → free: %s, premium: %s", (_, viewer, canFree, canPremium) => {
     expect(canReadFull(free, viewer)).toBe(canFree);
     expect(canReadFull(premium, viewer)).toBe(canPremium);
+  });
+});
+
+describe("canEditStory", () => {
+  const writer = user("writer", ["write:stories", "read:premium"]);
+  const admin = user("admin", ["write:stories", "read:premium", "edit:any-story", "manage:writers"]);
+
+  it("lets writers edit only their own stories", () => {
+    expect(canEditStory(makeStory({ authorId: "u1" }), writer)).toBe(true);
+    expect(canEditStory(makeStory({ authorId: "someone-else" }), writer)).toBe(false);
+    expect(canEditStory(makeStory({ authorId: undefined }), writer)).toBe(false);
+  });
+
+  it("lets admins edit every story, including ones without an author", () => {
+    expect(canEditStory(makeStory({ authorId: "someone-else" }), admin)).toBe(true);
+    expect(canEditStory(makeStory({ authorId: undefined }), admin)).toBe(true);
+  });
+
+  it("never lets readers or visitors edit, even their own old stories", () => {
+    expect(canEditStory(makeStory({ authorId: "u1" }), user("reader"))).toBe(false);
+    expect(canEditStory(makeStory({ authorId: "u1" }), { kind: "anonymous" })).toBe(false);
   });
 });

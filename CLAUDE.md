@@ -63,8 +63,14 @@ decisions: `docs/ARCHITECTURE.md`.
   fetches the rest of the text. Free stories have no per-reader part.
 - `DEMO_MEMBERSHIP=1` adds "Try a membership" (a guest account with a simulated active membership).
   Off by default; turning it on in production gives anyone premium access.
-- Writer role is re-checked on every request (`effectiveRole`): allowlist `WRITER_GITHUB_LOGINS`, or the
-  simulated writer when `AUTH_ALLOW_DEV_WRITER=1` (never on Vercel production).
+- Roles are worked out on every request (`effectiveRole`, `lib/auth/roles.ts`), never trusted from the cookie:
+  admin = GitHub login in `ADMIN_GITHUB_LOGINS`; writer = stored `user.writer.status === "approved"`
+  (requests and decisions: `lib/auth/writers.ts`, admin page `/admin/writers`); everyone else reads.
+  Test accounts (dev-writer, dev-admin, dev-applicant-*) only with `AUTH_ALLOW_DEV_WRITER=1`, never on Vercel production.
+- Sign-in: Google and GitHub via arctic, one shared flow in `lib/auth/oauth.ts` (`?intent=reader|writer`;
+  a writer sign-in files a request). Account ids are `github:<id>` / `google:<sub>`; no account linking.
+- Stories carry `authorId` + `authorName` (byline). `canEditStory` (`lib/auth/policy.ts`): writers only
+  their own, admins any (and they reassign via the form's "Written by"). Check it in every desk page and action.
 - Every admin page and Server Action calls `getWriterOrRedirect` / `assertWriter` itself.
 - Users + reader settings: `lib/users` (Upstash Redis; in-memory fallback in dev).
 - Writes: `app/admin/actions.ts` → `parseStoryForm` → `checkStoryMdx` → `getStoryWriter()`

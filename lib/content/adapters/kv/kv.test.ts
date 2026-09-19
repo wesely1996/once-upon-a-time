@@ -123,6 +123,19 @@ describe("stories in the database", () => {
     expect((await history.list(NEW_ID))[0]).toMatchObject({ savedAt: current.updatedAt, body: "Rewritten.\n" });
   });
 
+  it("keeps a story's author through edits and restores, unless it's reassigned", async () => {
+    const { writer, history } = setup();
+    const author = { id: "google:ada", name: "Ada" };
+    const first = await writer.create(NEW_ID, { ...draft, author }, "One.");
+    const second = await writer.update(NEW_ID, draft, "Two.", first.updatedAt);
+    expect(second).toMatchObject({ authorId: "google:ada", authorName: "Ada" });
+
+    const reassigned = await writer.update(NEW_ID, { ...draft, author: { id: "github:9", name: "Bo" } }, "Three.", second.updatedAt);
+    // Restoring a version from before the reassignment doesn't hand the story back.
+    const restored = await history.restore(NEW_ID, first.updatedAt, reassigned.updatedAt);
+    expect(restored).toMatchObject({ authorId: "github:9", authorName: "Bo" });
+  });
+
   it("won't restore over changes made since the page was opened", async () => {
     const { writer, history } = setup();
     const first = await writer.create(NEW_ID, draft, "One.");

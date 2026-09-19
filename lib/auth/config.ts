@@ -16,10 +16,14 @@ export function sessionSecret(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-/** GitHub usernames allowed to write, e.g. WRITER_GITHUB_LOGINS=wesely1996,other-writer */
-export function writerGithubLogins(): Set<string> {
+/**
+ * GitHub usernames of the site's admins, e.g. ADMIN_GITHUB_LOGINS=wesely1996. Admins
+ * approve new writers and can edit every story. (WRITER_GITHUB_LOGINS, the
+ * older name, is still read if ADMIN_GITHUB_LOGINS isn't set.)
+ */
+export function adminGithubLogins(): Set<string> {
   return new Set(
-    (process.env.WRITER_GITHUB_LOGINS ?? "")
+    (process.env.ADMIN_GITHUB_LOGINS ?? process.env.WRITER_GITHUB_LOGINS ?? "")
       .split(",")
       .map((login) => login.trim().toLowerCase())
       .filter(Boolean),
@@ -29,6 +33,13 @@ export function writerGithubLogins(): Set<string> {
 export function githubOAuth(): { clientId: string; clientSecret: string } | null {
   const clientId = process.env.AUTH_GITHUB_ID;
   const clientSecret = process.env.AUTH_GITHUB_SECRET;
+  return clientId && clientSecret ? { clientId, clientSecret } : null;
+}
+
+/** Google sign-in (an OAuth client from Google Cloud; callback: <site>/auth/google/callback). */
+export function googleOAuth(): { clientId: string; clientSecret: string } | null {
+  const clientId = process.env.AUTH_GOOGLE_ID;
+  const clientSecret = process.env.AUTH_GOOGLE_SECRET;
   return clientId && clientSecret ? { clientId, clientSecret } : null;
 }
 
@@ -42,8 +53,9 @@ export function demoMembershipEnabled(): boolean {
 }
 
 /**
- * The simulated writer account (no GitHub needed) for local development and
- * tests. It must be switched on explicitly and can never run in Vercel production.
+ * The simulated test accounts (writer, admin, and new applicants; no GitHub or
+ * Google needed) for local development and tests. They must be switched on
+ * explicitly and can never run in Vercel production.
  */
 export function devWriterAllowed(): boolean {
   return process.env.AUTH_ALLOW_DEV_WRITER === "1" && process.env.VERCEL_ENV !== "production";

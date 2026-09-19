@@ -2,14 +2,14 @@ import { jwtVerify, SignJWT } from "jose";
 import type { Role } from "@/lib/users/types";
 
 /** How the session was created; writer checks re-validate against this on every request. */
-export type SessionProvider = "demo" | "dev" | "github";
+export type SessionProvider = "demo" | "dev" | "github" | "google";
 
 export interface SessionPayload {
   userId: string;
   role: Role;
   name: string;
   provider: SessionProvider;
-  /** GitHub login, kept so the writer allowlist can be re-checked per request. */
+  /** GitHub login, kept so the admin list can be re-checked per request. */
   login?: string;
 }
 
@@ -36,8 +36,8 @@ export async function verifySession(token: string, secret: Uint8Array, now = Dat
       currentDate: new Date(now),
     });
     const { sub, role, name, provider, login } = payload;
-    if (typeof sub !== "string" || (role !== "reader" && role !== "writer")) return null;
-    if (provider !== "demo" && provider !== "dev" && provider !== "github") return null;
+    if (typeof sub !== "string" || (role !== "reader" && role !== "writer" && role !== "admin")) return null;
+    if (provider !== "demo" && provider !== "dev" && provider !== "github" && provider !== "google") return null;
     return {
       userId: sub,
       role,

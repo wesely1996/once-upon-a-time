@@ -20,21 +20,22 @@ if (!env.AUTH_SECRET) fail("AUTH_SECRET is missing. Sign-in won't work.");
 else if (env.AUTH_SECRET.length < 32) fail("AUTH_SECRET is shorter than 32 characters.");
 else ok("AUTH_SECRET is set.");
 
-const github = Boolean(env.AUTH_GITHUB_ID && env.AUTH_GITHUB_SECRET);
-if (env.AUTH_GITHUB_ID && !env.AUTH_GITHUB_SECRET) fail("AUTH_GITHUB_ID is set but AUTH_GITHUB_SECRET is missing.");
-if (!env.AUTH_GITHUB_ID && env.AUTH_GITHUB_SECRET) fail("AUTH_GITHUB_SECRET is set but AUTH_GITHUB_ID is missing.");
-const logins = (env.WRITER_GITHUB_LOGINS ?? "").split(",").map((l) => l.trim()).filter(Boolean);
+const pair = (label, id, secret) => {
+  if (env[id] && !env[secret]) fail(`${id} is set but ${secret} is missing.`);
+  if (!env[id] && env[secret]) fail(`${secret} is set but ${id} is missing.`);
+  const on = Boolean(env[id] && env[secret]);
+  if (on) ok(`${label} sign-in is configured.`);
+  return on;
+};
+const github = pair("GitHub", "AUTH_GITHUB_ID", "AUTH_GITHUB_SECRET");
+const google = pair("Google", "AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET");
+const admins = (env.ADMIN_GITHUB_LOGINS ?? env.WRITER_GITHUB_LOGINS ?? "").split(",").map((l) => l.trim()).filter(Boolean);
 
-if (env.AUTH_ALLOW_DEV_WRITER === "1") {
-  ok('"Sign in as a writer" uses the local test writer (AUTH_ALLOW_DEV_WRITER=1).');
-  if (github) warn("GitHub sign-in is configured but not used while the test writer is on. Remove AUTH_ALLOW_DEV_WRITER to try GitHub.");
-} else if (github) {
-  ok("GitHub sign-in is configured.");
-  if (logins.length) ok(`Writers: ${logins.join(", ")}`);
-  else fail("WRITER_GITHUB_LOGINS is empty, so nobody can sign in as a writer.");
-} else {
-  warn('No writer sign-in configured: "Sign in as a writer" will be unavailable.');
-}
+if (!github && !google) warn("Neither GitHub nor Google sign-in is configured: only the guest (and test) accounts work.");
+if (github && admins.length) ok(`Admins (GitHub): ${admins.join(", ")}. They approve new writers.`);
+else if (github) fail("ADMIN_GITHUB_LOGINS is empty, so nobody can approve writers.");
+if (!env.ADMIN_GITHUB_LOGINS && env.WRITER_GITHUB_LOGINS) warn("WRITER_GITHUB_LOGINS is the old name; rename it to ADMIN_GITHUB_LOGINS.");
+if (env.AUTH_ALLOW_DEV_WRITER === "1") ok("Test accounts (writer, admin, new applicants) are on: AUTH_ALLOW_DEV_WRITER=1.");
 
 console.log("\nAccounts store (Upstash Redis)");
 const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;

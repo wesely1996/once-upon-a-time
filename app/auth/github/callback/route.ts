@@ -1,10 +1,7 @@
 import { GitHub } from "arctic";
-import { cookies } from "next/headers";
-import { type NextRequest, NextResponse } from "next/server";
-import { signIn } from "@/lib/auth/accounts";
-import { githubOAuth, writerGithubLogins } from "@/lib/auth/config";
-import { OAUTH_NEXT_COOKIE, OAUTH_STATE_COOKIE } from "@/lib/auth/oauth";
-import { safeReturnPath } from "@/lib/auth/redirects";
+import type { NextRequest } from "next/server";
+import { githubOAuth } from "@/lib/auth/config";
+import { finishSignIn, signInFailed, takeOAuthCookies } from "@/lib/auth/oauth";
 
 interface GitHubUser {
   id: number;
@@ -13,24 +10,12 @@ interface GitHubUser {
   avatar_url: string;
 }
 
-/**
- * GitHub sends the reader back here. Allowlisted usernames become writers;
- * everyone else gets a normal reader account.
- */
+/** GitHub sends the person back here. */
 export async function GET(request: NextRequest) {
-  const fail = (reason: string) => NextResponse.redirect(new URL(`/login?error=${reason}`, request.url));
   const config = githubOAuth();
-  if (!config) return fail("writer-unavailable");
-
-  const jar = await cookies();
-  const expectedState = jar.get(OAUTH_STATE_COOKIE)?.value;
-  const next = safeReturnPath(jar.get(OAUTH_NEXT_COOKIE)?.value, "/admin");
-  jar.delete({ name: OAUTH_STATE_COOKIE, path: "/auth/github" });
-  jar.delete({ name: OAUTH_NEXT_COOKIE, path: "/auth/github" });
-
-  const code = request.nextUrl.searchParams.get("code");
-  const state = request.nextUrl.searchParams.get("state");
-  if (!code || !state || !expectedState || state !== expectedState) return fail("github-state");
+  if (!config) return signInFailed(request, "github-unavailable");
+  const { code, intent, next } = await takeOAuthCookies(request);
+  if (!code) return signInFailed(request, "github-state");
 
   let profile: GitHubUser;
   try {
@@ -44,22 +29,23 @@ export async function GET(request: NextRequest) {
       },
       cache: "no-store",
     });
-    if (!response.ok) return fail("github-profile");
+    if (!response.ok) return signInFailed(request, "github-profile");
     profile = (await response.json()) as GitHubUser;
   } catch {
-    return fail("github-exchange");
+    return signInFailed(request, "github-exchange");
   }
 
-  const isWriter = writerGithubLogins().has(profile.login.toLowerCase());
-  await signIn({
-    id: `github:${profile.id}`,
-    name: profile.name || profile.login,
-    email: "",
-    image: profile.avatar_url,
-    role: isWriter ? "writer" : "reader",
-    provider: "github",
-    login: profile.login,
-  });
-
-  return NextResponse.redirect(new URL(isWriter ? next : "/login?error=not-a-writer", request.url));
+  return finishSignIn(
+    request,
+    {
+      id: `github:${profile.id}`,
+      name: profile.name || profile.login,
+      email: "",
+      image: profile.avatar_url,
+      provider: "github",
+      login: profile.login,
+    },
+    intent,
+    next,
+  );
 }

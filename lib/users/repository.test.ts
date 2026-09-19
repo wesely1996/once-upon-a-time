@@ -7,12 +7,20 @@ import type { User, UserRepository } from "./types";
 /** Minimal stand-in for the Upstash client: JSON round-trip like the real one. */
 function fakeRedis(): Redis {
   const data = new Map<string, string>();
+  const sets = new Map<string, Set<string>>();
+  const get = (key: string) => (data.has(key) ? JSON.parse(data.get(key)!) : null);
   return {
-    get: async (key: string) => (data.has(key) ? JSON.parse(data.get(key)!) : null),
+    get: async (key: string) => get(key),
+    mget: async (...keys: string[]) => keys.map(get),
     set: async (key: string, value: unknown) => {
       data.set(key, JSON.stringify(value));
       return "OK";
     },
+    sadd: async (key: string, member: string) => {
+      sets.set(key, (sets.get(key) ?? new Set()).add(member));
+      return 1;
+    },
+    smembers: async (key: string) => [...(sets.get(key) ?? [])],
   } as unknown as Redis;
 }
 
@@ -29,6 +37,18 @@ describe.each<[string, () => UserRepository]>([
     expect(await repo.getById(user.id)).toEqual(user);
     await repo.upsert({ ...user, name: "Renamed" });
     expect((await repo.getById(user.id))?.name).toBe("Renamed");
+  });
+
+  it("lists the accounts that asked to write, and only those", async () => {
+    const repo = create();
+    expect(await repo.listWriterAccounts()).toEqual([]);
+    const applicant: User = { ...user, id: "google:1", writer: { status: "pending", requestedAt: "2026-09-19T10:00:00.000Z" } };
+    await repo.upsert(user);
+    await repo.upsert(applicant);
+    await repo.upsert({ ...applicant, writer: { ...applicant.writer!, status: "approved" } });
+
+    const listed = await repo.listWriterAccounts();
+    expect(listed.map((u) => [u.id, u.writer?.status])).toEqual([["google:1", "approved"]]);
   });
 
   it("stores reader settings per user, sanitising them", async () => {

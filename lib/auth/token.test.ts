@@ -37,7 +37,7 @@ describe("session tokens", () => {
   it("rejects tokens with unknown roles or providers, or another issuer", async () => {
     const make = (claims: Record<string, unknown>, issuer = "once-upon-a-time") =>
       new SignJWT(claims).setProtectedHeader({ alg: "HS256" }).setSubject("u").setIssuer(issuer).setExpirationTime("1h").sign(secret);
-    expect(await verifySession(await make({ role: "admin", provider: "demo" }), secret)).toBeNull();
+    expect(await verifySession(await make({ role: "superuser", provider: "demo" }), secret)).toBeNull();
     expect(await verifySession(await make({ role: "reader", provider: "magic" }), secret)).toBeNull();
     expect(await verifySession(await make({ role: "reader", provider: "demo" }, "someone-else"), secret)).toBeNull();
   });

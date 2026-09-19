@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { NotAWriter } from "@/components/admin/not-a-writer";
 import { StatusLabel } from "@/components/admin/status-label";
-import { getWriterOrRedirect } from "@/lib/auth/viewer";
+import { canEditStory } from "@/lib/auth/policy";
+import { getViewer, getWriterOrRedirect } from "@/lib/auth/viewer";
 import { getDeskContent } from "@/lib/content/backend";
 import { splitYear } from "@/lib/content/format";
 
@@ -10,21 +11,26 @@ export const instant = false;
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 export default async function AdminHome() {
-  if (!(await getWriterOrRedirect("/admin"))) return <NotAWriter />;
+  const writer = await getWriterOrRedirect("/admin");
+  if (!writer) return <NotAWriter />;
+  const viewer = await getViewer();
+  const isAdmin = writer.role === "admin";
 
   const desk = getDeskContent();
-  const [stories, regions, timeline] = await Promise.all([
+  const [all, regions, timeline] = await Promise.all([
     desk.stories.list({ status: "any", sort: "newest" }),
     desk.world.getRegions(),
     desk.world.getTimeline(),
   ]);
+  // Writers see (and edit) their own stories; admins see every story and who wrote it.
+  const stories = all.filter((story) => canEditStory(story, viewer));
   const regionName = new Map(regions.map((r) => [r.id, r.name]));
   const counts = { draft: 0, published: 0, archived: 0 };
   for (const story of stories) counts[story.status] += 1;
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-medium">Stories</h1>
+      <h1 className="font-display text-3xl font-medium">{isAdmin ? "Stories" : "Your stories"}</h1>
       <p className="mt-2 text-muted">
         {counts.published} published, {counts.draft} {counts.draft === 1 ? "draft" : "drafts"}
         {counts.archived > 0 && `, ${counts.archived} archived`}.
@@ -32,7 +38,7 @@ export default async function AdminHome() {
 
       {stories.length === 0 ? (
         <p className="mt-10">
-          No stories yet.{" "}
+          {isAdmin ? "No stories yet." : "You haven’t written a story yet."}{" "}
           <Link href="/admin/stories/new" className="text-accent underline underline-offset-4">
             Write the first one
           </Link>
@@ -45,6 +51,7 @@ export default async function AdminHome() {
               <tr className="border-b border-rule text-sm text-muted">
                 <th scope="col" className="py-2 pr-4 font-normal">Title</th>
                 <th scope="col" className="py-2 pr-4 font-normal">Status</th>
+                {isAdmin && <th scope="col" className="py-2 pr-4 font-normal">Written by</th>}
                 <th scope="col" className="py-2 pr-4 font-normal">Set in</th>
                 <th scope="col" className="py-2 pr-4 font-normal">Last saved</th>
                 <th scope="col" className="py-2 font-normal"><span className="sr-only">Actions</span></th>
@@ -64,6 +71,11 @@ export default async function AdminHome() {
                     <td className="py-3 pr-4">
                       <StatusLabel status={story.status} />
                     </td>
+                    {isAdmin && (
+                      <td className="py-3 pr-4 text-sm">
+                        {story.authorName ?? <span className="text-muted italic">No author yet</span>}
+                      </td>
+                    )}
                     <td className="py-3 pr-4 text-sm text-muted">
                       <span className="years">
                         {year.value} {year.suffix}

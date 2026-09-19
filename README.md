@@ -60,10 +60,14 @@ AUTH_ALLOW_DEV_WRITER=1
 
 Then use **Sign in** in the header:
 
-- **Enter as a reader**: a shared guest reader account. Reading settings are saved with the account.
-- **Sign in as a writer**: locally, a test writer account; on the live site, GitHub sign-in for the
-  usernames in `WRITER_GITHUB_LOGINS`. Writers get the **Writer's desk** (`/admin`) to create, edit,
-  preview and publish stories.
+- **Readers**: continue with Google or GitHub (reading settings follow the account), or enter as
+  a shared guest reader.
+- **Writers**: sign in with Google or GitHub to ask to write. The site's admin (the GitHub usernames
+  in `ADMIN_GITHUB_LOGINS`) approves new writers under **Writer's desk → Writers**. Approved writers
+  create, edit, preview and publish their own stories at the **Writer's desk** (`/admin`), and each
+  story shows its writer's byline; the admin can edit and reassign any story.
+- Locally, with `AUTH_ALLOW_DEV_WRITER=1`, test accounts need no password: a writer, the admin, and
+  "ask to write, as a new account" for trying the approval flow.
 
 Without Upstash Redis configured, accounts live in memory and reset when the dev server restarts.
 

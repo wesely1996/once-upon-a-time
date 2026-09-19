@@ -54,9 +54,11 @@ Both connected to **Production only**, so local testing and previews never touch
 |---|---|
 | `CONTENT_BACKEND` | `redis` |
 | `AUTH_SECRET` | a **new** random value, not the local one: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
-| `AUTH_GITHUB_ID` | the production OAuth app's Client ID |
+| `AUTH_GITHUB_ID` | the production GitHub OAuth app's Client ID |
 | `AUTH_GITHUB_SECRET` | that app's client secret |
-| `WRITER_GITHUB_LOGINS` | `wesely1996` |
+| `AUTH_GOOGLE_ID` | the Google OAuth client's ID (step 4b) |
+| `AUTH_GOOGLE_SECRET` | that client's secret |
+| `ADMIN_GITHUB_LOGINS` | `wesely1996`: the admin, who approves new writers |
 
 Never set `AUTH_ALLOW_DEV_WRITER` or `DEMO_MEMBERSHIP` on Vercel: the first is ignored in
 production, the second gives anyone premium stories.
@@ -68,6 +70,28 @@ the local one keeps its localhost callback:
 
 - **Homepage URL:** `https://vermunt.vercel.app`
 - **Callback URL:** `https://vermunt.vercel.app/auth/github/callback` (no wildcard matching)
+
+### 4b. Google sign-in (Google Cloud, free)
+
+1. <https://console.cloud.google.com> → create a project (e.g. *Once Upon a Time*).
+2. **APIs & Services → OAuth consent screen** (Google Auth Platform): app name *Once Upon a Time*,
+   your email as support and developer contact, audience **External**. Only the basic scopes are
+   used (`openid`, `profile`, `email`), so no verification review is needed. **Publish the app**
+   (Audience → *Publish app*); in *Testing* mode only listed test users can sign in.
+3. **Clients → Create client → Web application**, name *vermunt.vercel.app*:
+   - **Authorised JavaScript origins:** `https://vermunt.vercel.app`
+   - **Authorised redirect URIs:** `https://vermunt.vercel.app/auth/google/callback`
+     (add `http://localhost:3000/auth/google/callback` too to try it locally)
+4. Copy the **Client ID** and **Client secret** into `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`.
+
+### Writers and the admin
+
+Anyone can sign in as a writer (Google or GitHub); that sends a request, and they can't write
+until the admin approves it under **Writer's desk → Writers** (the menu shows how many are
+waiting). The admin can also withdraw access later; the writer's stories stay published. Each
+story belongs to its writer, who alone can edit it; the admin can edit any story and credit it to
+another writer ("Written by"). Stories saved before authorship existed have no byline until the
+admin saves them once (they're credited to the admin by default).
 
 ### 5. Redeploy and check
 

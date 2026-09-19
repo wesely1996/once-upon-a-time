@@ -15,21 +15,36 @@ export default defineConfig({
   // One `next start` process serves every worker; more than a few overload it.
   workers: process.env.CI ? 2 : 3,
   forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
+  // One retry everywhere: a one-off stall (seen only on Windows, where antivirus scans
+  // Next's files as it regenerates pages) is reported as "flaky", not hidden; a real
+  // bug fails twice and still fails the run.
+  retries: 1,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
   },
   projects: [
+    // Warm the server before the parallel suites hit it.
+    { name: "warmup", testMatch: /warmup\.setup\.ts/ },
     // Read-only suites first; they assume the seed content.
-    { name: "desktop", use: { ...devices["Desktop Chrome"], colorScheme: "light" }, testIgnore: /accounts|writer/ },
-    { name: "mobile", use: { ...devices["Pixel 7"], colorScheme: "light" }, testIgnore: /accounts|writer/ },
+    {
+      name: "desktop",
+      use: { ...devices["Desktop Chrome"], colorScheme: "light" },
+      testIgnore: /accounts|writer|premium|warmup/,
+      dependencies: ["warmup"],
+    },
+    {
+      name: "mobile",
+      use: { ...devices["Pixel 7"], colorScheme: "light" },
+      testIgnore: /accounts|writer|premium|warmup/,
+      dependencies: ["warmup"],
+    },
     // Then the suites that sign in and change content.
     {
       name: "accounts",
       use: { ...devices["Desktop Chrome"], colorScheme: "light" },
-      testMatch: /(accounts|writer)\.spec\.ts/,
+      testMatch: /(accounts|writer|premium)\.spec\.ts/,
       dependencies: ["desktop", "mobile"],
     },
   ],
@@ -45,6 +60,7 @@ export default defineConfig({
       CONTENT_ROOT: path.resolve(".e2e-content"),
       AUTH_SECRET: "e2e-only-secret-that-is-at-least-32-characters",
       AUTH_ALLOW_DEV_WRITER: "1",
+      DEMO_MEMBERSHIP: "1",
       // Never touch real services from tests, even if .env.local configures them.
       // (Next.js doesn't override variables that are already set, even to "".)
       KV_REST_API_URL: "",

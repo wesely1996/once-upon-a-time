@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { InviteLink } from "@/components/admin/invite-link";
 import { NotAWriter } from "@/components/admin/not-a-writer";
 import { getWriterOrRedirect } from "@/lib/auth/viewer";
-import { listWriterAccounts } from "@/lib/auth/writers";
+import { currentWriterInvite, listWriterAccounts } from "@/lib/auth/writers";
 import { getDeskContent } from "@/lib/content/backend";
 import type { User } from "@/lib/users/types";
 import { decideWriter } from "./actions";
@@ -52,11 +54,17 @@ export default async function WritersPage({ searchParams }: PageProps<"/admin/wr
     return <p className="py-16 text-center text-muted">Only the site&rsquo;s admin can see who writes here.</p>;
   }
 
-  const [accounts, stories, query] = await Promise.all([
+  const [accounts, stories, query, invite, requestHeaders] = await Promise.all([
     listWriterAccounts(),
     getDeskContent().stories.list({ status: "any" }),
     searchParams,
+    currentWriterInvite(),
+    headers(),
   ]);
+  // The link uses the address the admin is on, so it works on the live site and locally alike.
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const inviteUrl = `${protocol}://${host}/join/${invite}`;
   const storyCount = (id: string) => stories.filter((s) => s.authorId === id).length;
   const pending = accounts.filter((u) => u.writer?.status === "pending");
   const approved = accounts.filter((u) => u.writer?.status === "approved");
@@ -67,7 +75,7 @@ export default async function WritersPage({ searchParams }: PageProps<"/admin/wr
     <div className="max-w-3xl">
       <h1 className="font-display text-3xl font-medium">Writers</h1>
       <p className="mt-2 text-muted">
-        Anyone can ask to write by signing in as a writer. Nobody can write until you approve them, and each writer can
+        New writers join only through your invite link. Nobody can write until you approve them, and each writer can
         edit only their own stories.
       </p>
       {done && (
@@ -76,7 +84,19 @@ export default async function WritersPage({ searchParams }: PageProps<"/admin/wr
         </p>
       )}
 
-      <section aria-labelledby="pending-heading" className="mt-10">
+      <section aria-labelledby="invite-heading" className="mt-10">
+        <h2 id="invite-heading" className="font-display text-xl font-medium">
+          Invite a writer
+        </h2>
+        <p className="mt-2 text-muted">
+          Send this link to someone you&rsquo;d like to write here. They sign in with Google or GitHub through it, and their
+          request appears below for you to approve. Anyone with the link can ask, so if it reaches the wrong people, make a
+          new one.
+        </p>
+        <InviteLink initialUrl={inviteUrl} />
+      </section>
+
+      <section aria-labelledby="pending-heading" className="mt-12">
         <h2 id="pending-heading" className="font-display text-xl font-medium">
           Waiting for you
         </h2>

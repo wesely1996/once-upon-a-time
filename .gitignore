@@ -46,3 +46,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /.e2e-content/
+
+# OAuth client secrets downloaded from Google Cloud: never commit
+client_secret_*.json

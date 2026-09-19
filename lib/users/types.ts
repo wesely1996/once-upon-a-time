@@ -61,6 +61,9 @@ export interface UserRepository {
   upsert(user: User): Promise<User>;
   /** Every account that has asked to write (whatever the answer), in no particular order. */
   listWriterAccounts(): Promise<User[]>;
+  /** The secret in the admin's invite link for new writers; null until one is made. */
+  getWriterInvite(): Promise<string | null>;
+  setWriterInvite(token: string): Promise<void>;
   getReaderSettings(userId: string): Promise<ReaderSettings | null>;
   saveReaderSettings(userId: string, settings: ReaderSettings): Promise<void>;
 }

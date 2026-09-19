@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { githubOAuth } from "@/lib/auth/config";
 import { beginOAuth, signInFailed } from "@/lib/auth/oauth";
 
-/** Starts GitHub sign-in (?intent=reader|writer&next=/path). */
+/** Starts GitHub sign-in (?intent=reader|writer&next=/path, plus &invite=… from a writer invite link). */
 export async function GET(request: NextRequest) {
   const config = githubOAuth();
   if (!config) return signInFailed(request, "github-unavailable");

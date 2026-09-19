@@ -46,3 +46,32 @@ export async function listWriterAccounts(repo: UserRepository): Promise<User[]> 
   const users = (await repo.listWriterAccounts()).filter((u) => u.writer && u.writer.status !== "declined");
   return users.sort((a, b) => (b.writer?.requestedAt ?? "").localeCompare(a.writer?.requestedAt ?? ""));
 }
+
+/** A fresh, unguessable invite secret (192 bits, URL-safe). */
+function newInviteToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return Buffer.from(bytes).toString("base64url");
+}
+
+/** The admin's current invite secret, made on first use. */
+export async function currentWriterInvite(repo: UserRepository): Promise<string> {
+  const existing = await repo.getWriterInvite();
+  if (existing) return existing;
+  const token = newInviteToken();
+  await repo.setWriterInvite(token);
+  return token;
+}
+
+/** Replaces the invite secret: the old link stops working at once. */
+export async function replaceWriterInvite(repo: UserRepository): Promise<string> {
+  const token = newInviteToken();
+  await repo.setWriterInvite(token);
+  return token;
+}
+
+/** Whether a link's secret is the current invite. */
+export async function isWriterInvite(repo: UserRepository, token: string | null | undefined): Promise<boolean> {
+  if (!token) return false;
+  const current = await repo.getWriterInvite();
+  return current !== null && token.length === current.length && token === current;
+}

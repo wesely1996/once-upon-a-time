@@ -7,6 +7,7 @@ const keys = {
   user: (id: string) => `user:${id}`,
   /** Ids of accounts with a writer request, so the admin can list them. */
   writerAccounts: "writer-accounts",
+  writerInvite: "writer-invite",
   readerSettings: (userId: string) => `reader-settings:${userId}`,
 };
 
@@ -21,6 +22,14 @@ export function createRedisUserRepository(redis: Redis): UserRepository {
       if (user.writer) await redis.sadd(keys.writerAccounts, user.id);
       else await redis.srem(keys.writerAccounts, user.id);
       return user;
+    },
+    async getWriterInvite() {
+      const token = await redis.get<unknown>(keys.writerInvite);
+      return typeof token === "string" ? token : null;
+    },
+    async setWriterInvite(token) {
+      // Stored as JSON text so the client reads it back as a string, whatever it looks like.
+      await redis.set(keys.writerInvite, JSON.stringify(token));
     },
     async listWriterAccounts() {
       const ids = await redis.smembers(keys.writerAccounts);
@@ -43,7 +52,7 @@ export function createRedisUserRepository(redis: Redis): UserRepository {
  * so it survives hot reloads; lost on restart, which is fine for a dev fallback.
  */
 export function createMemoryUserRepository(
-  store: { users: Map<string, User>; settings: Map<string, ReaderSettings> } = memoryStore(),
+  store: MemoryStore = memoryStore(),
 ): UserRepository {
   return {
     async getById(id) {
@@ -56,6 +65,12 @@ export function createMemoryUserRepository(
     async listWriterAccounts() {
       return [...store.users.values()].filter((u) => u.writer);
     },
+    async getWriterInvite() {
+      return store.invite ?? null;
+    },
+    async setWriterInvite(token) {
+      store.invite = token;
+    },
     async getReaderSettings(userId) {
       return store.settings.get(userId) ?? null;
     },
@@ -65,9 +80,9 @@ export function createMemoryUserRepository(
   };
 }
 
+type MemoryStore = { users: Map<string, User>; settings: Map<string, ReaderSettings>; invite?: string };
+
 function memoryStore() {
-  const g = globalThis as typeof globalThis & {
-    __vermuntUsers?: { users: Map<string, User>; settings: Map<string, ReaderSettings> };
-  };
+  const g = globalThis as typeof globalThis & { __vermuntUsers?: MemoryStore };
   return (g.__vermuntUsers ??= { users: new Map(), settings: new Map() });
 }

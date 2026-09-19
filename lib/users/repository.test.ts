@@ -4,16 +4,23 @@ import { defaultReaderSettings } from "@/lib/reader-settings/schema";
 import { createMemoryUserRepository, createRedisUserRepository } from "./repository";
 import type { User, UserRepository } from "./types";
 
-/** Minimal stand-in for the Upstash client: JSON round-trip like the real one. */
+/** Minimal stand-in for the Upstash client, serialising like the real one: text is sent as is, other values as JSON, and replies are parsed as JSON when they can be. */
 function fakeRedis(): Redis {
   const data = new Map<string, string>();
   const sets = new Map<string, Set<string>>();
-  const get = (key: string) => (data.has(key) ? JSON.parse(data.get(key)!) : null);
+  const parse = (raw: string) => {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return raw;
+    }
+  };
+  const get = (key: string) => (data.has(key) ? parse(data.get(key)!) : null);
   return {
     get: async (key: string) => get(key),
     mget: async (...keys: string[]) => keys.map(get),
     set: async (key: string, value: unknown) => {
-      data.set(key, JSON.stringify(value));
+      data.set(key, typeof value === "string" ? value : JSON.stringify(value));
       return "OK";
     },
     sadd: async (key: string, member: string) => {
@@ -50,6 +57,13 @@ describe.each<[string, () => UserRepository]>([
 
     const listed = await repo.listWriterAccounts();
     expect(listed.map((u) => [u.id, u.writer?.status])).toEqual([["google:1", "approved"]]);
+  });
+
+  it("stores the writer invite secret as text", async () => {
+    const repo = create();
+    expect(await repo.getWriterInvite()).toBeNull();
+    await repo.setWriterInvite("12345");
+    expect(await repo.getWriterInvite()).toBe("12345");
   });
 
   it("stores reader settings per user, sanitising them", async () => {

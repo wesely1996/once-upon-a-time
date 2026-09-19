@@ -67,8 +67,10 @@ decisions: `docs/ARCHITECTURE.md`.
   admin = GitHub login in `ADMIN_GITHUB_LOGINS`; writer = stored `user.writer.status === "approved"`
   (requests and decisions: `lib/auth/writers.ts`, admin page `/admin/writers`); everyone else reads.
   Test accounts (dev-writer, dev-admin, dev-applicant-*) only with `AUTH_ALLOW_DEV_WRITER=1`, never on Vercel production.
-- Sign-in: Google and GitHub via arctic, one shared flow in `lib/auth/oauth.ts` (`?intent=reader|writer`;
-  a writer sign-in files a request). Account ids are `github:<id>` / `google:<sub>`; no account linking.
+- Sign-in: Google and GitHub via arctic, one shared flow in `lib/auth/oauth.ts` (`?intent=reader|writer`).
+  The sign-in page only signs in. New writers join only through the admin's invite link (`/join/<secret>`,
+  secret in Redis, shown and replaced on `/admin/writers`); a sign-in carrying a valid invite files the
+  request (`requestWriterAccessWithInvite`). Account ids are `github:<id>` / `google:<sub>`; no account linking.
 - Stories carry `authorId` + `authorName` (byline). `canEditStory` (`lib/auth/policy.ts`): writers only
   their own, admins any (and they reassign via the form's "Written by"). Check it in every desk page and action.
 - Every admin page and Server Action calls `getWriterOrRedirect` / `assertWriter` itself.

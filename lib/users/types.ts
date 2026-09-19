@@ -8,7 +8,9 @@ export type AccountProvider = "github" | "google" | "demo" | "dev";
 
 /**
  * A request to write. Only "approved" grants writing; the admin decides.
- * "revoked" is access that was approved and later withdrawn.
+ * "revoked" is access that was approved and later withdrawn. Declining removes
+ * the request (the account is a plain reader again); "declined" only remains
+ * on accounts from before that, and counts as no request.
  */
 export type WriterAccessStatus = "pending" | "approved" | "declined" | "revoked";
 

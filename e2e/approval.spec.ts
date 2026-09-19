@@ -85,6 +85,27 @@ test("writers can't open each other's stories; the admin can open any", async ({
   await expect(storyForm(admin).getByLabel("Written by")).toHaveValue(/^dev-applicant-/);
 });
 
+test("a declined applicant is a plain reader again", async ({ browser }) => {
+  const declined = await signInWithTestAccount(browser, "Ask to write, as a new account");
+  const name = ((await declined.getByRole("navigation", { name: "Main" }).textContent()) ?? "").match(/New writer [0-9a-f]{8}/)?.[0] ?? "";
+  expect(name).not.toBe("");
+
+  await admin.goto("/admin/writers");
+  await admin.getByRole("button", { name: `Decline: ${name}` }).click();
+  await expect(admin.getByRole("status")).toContainText(`${name}'s request was declined. They're a reader again`);
+  await expect(admin.getByRole("region", { name: "Waiting for you" })).not.toContainText(name);
+  await expect(admin.getByRole("region", { name: "Writers" })).not.toContainText(name);
+  // The desk menu's count follows at once.
+  await expect(admin.getByRole("navigation", { name: "Writer's desk" }).getByRole("link", { name: /^Writers/ })).toHaveText("Writers");
+
+  // Like any signed-in reader: no desk, and free to ask again.
+  await declined.goto("/admin");
+  await expect(declined.getByRole("heading", { name: "This is the writer’s desk" })).toBeVisible();
+  await expect(declined.getByRole("button", { name: "Ask to write" })).toBeVisible();
+  await expect(declined.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Writer’s desk" })).toHaveCount(0);
+  await declined.close();
+});
+
 test("withdrawing access closes the desk, and the stories stay", async () => {
   await admin.goto("/admin/writers");
   await admin.getByRole("button", { name: `Withdraw access: ${applicantName}` }).click();

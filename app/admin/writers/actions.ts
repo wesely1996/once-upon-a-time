@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { assertAdmin } from "@/lib/auth/viewer";
 import { decideWriterAccess, type WriterDecision } from "@/lib/auth/writers";
@@ -13,6 +14,8 @@ export async function decideWriter(formData: FormData): Promise<void> {
   const decision = formData.get("decision") as WriterDecision;
   if (!DECISIONS.includes(decision) || userId === admin.id) redirect("/admin/writers");
   const user = await decideWriterAccess(userId, decision, admin.id);
+  // The desk menu's count of waiting requests lives in the layout: refresh it too.
+  refresh();
   const params = new URLSearchParams(user ? { done: decision, name: user.name ?? "" } : {});
   redirect(`/admin/writers?${params}`);
 }

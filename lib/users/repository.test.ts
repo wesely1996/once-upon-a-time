@@ -21,6 +21,7 @@ function fakeRedis(): Redis {
       return 1;
     },
     smembers: async (key: string) => [...(sets.get(key) ?? [])],
+    srem: async (key: string, member: string) => Number(sets.get(key)?.delete(member) ?? false),
   } as unknown as Redis;
 }
 

@@ -72,6 +72,39 @@ test("drafts stay private but can be previewed by writers", async ({ page, brows
   await reader.close();
 });
 
+test("a writer restores an earlier version, and readers see it at once", async ({ page, browser }) => {
+  await signInAsWriter(page, "/admin/stories/new");
+  const title = `The Tide Ledger ${unique()}`;
+  const form = await fillStory(page, { title, body: "The first telling: the ledger went down with the ship." });
+  await form.getByLabel("Status").selectOption("published");
+  await form.getByRole("button", { name: "Publish" }).click();
+  await expect(page).toHaveURL(/\/edit\?saved=created$/);
+  const history = page.getByRole("region", { name: "Earlier versions" });
+  await expect(history).toContainText("None yet");
+
+  const edit = page.getByRole("main").locator("form").filter({ visible: true, has: page.getByLabel("Title", { exact: true }) });
+  await edit.getByLabel("Title", { exact: true }).fill(`${title}, retold`);
+  await edit.getByLabel("Story", { exact: true }).fill("The second telling: the ledger was never aboard.");
+  await edit.getByRole("button", { name: "Save changes" }).click();
+  await expect(page).toHaveURL(/\/edit\?saved=updated$/);
+  await expect(history.getByRole("listitem")).toHaveCount(1);
+  await expect(history).toContainText(`titled “${title}”`);
+
+  await history.getByRole("button", { name: /^Restore the version saved/ }).click();
+  await expect(page).toHaveURL(/\/edit\?saved=restored$/);
+  await expect(page.getByRole("status")).toContainText("Earlier version restored.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Edit ${title}`);
+  // The version it replaced is kept, so the restore can be undone.
+  await expect(history.getByRole("listitem")).toHaveCount(2);
+  await expect(history.getByRole("listitem").first()).toContainText(`titled “${title}, retold”`);
+
+  const reader = await browser.newPage();
+  await reader.goto("/stories");
+  await reader.getByRole("link", { name: title, exact: true }).click();
+  await expect(reader.locator(".story-body")).toContainText("the ledger went down with the ship");
+  await reader.close();
+});
+
 test("saving over someone else's newer changes is refused", async ({ page, context }) => {
   await signInAsWriter(page, "/admin/stories/new");
   await fillStory(page, { title: `Two editors ${unique()}` });

@@ -10,7 +10,7 @@ test.describe("story page", () => {
     const connected = page.locator("section[aria-labelledby='connected-tales']");
     await expect(connected).toContainText("Continues in");
     await expect(connected).toContainText("What the Ash Remembers");
-    await expect(page.getByRole("link", { name: /Earlier, 41 AS/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Earlier, 412 AR/ })).toBeVisible();
   });
 
   test("premium text never reaches anonymous readers", async ({ page, request }) => {

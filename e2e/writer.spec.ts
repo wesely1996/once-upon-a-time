@@ -10,7 +10,7 @@ async function signInAsWriter(page: Page, next = "/admin") {
   await expect(page).toHaveURL(new RegExp(`${next.replace(/[/?]/g, "\\$&")}$`));
 }
 
-async function fillStory(page: Page, { title, year = "1246", eraId = "age-of-crowns", body }: { title: string; year?: string; eraId?: string; body?: string }) {
+async function fillStory(page: Page, { title, year = "1246", eraId = "age-of-magic", body }: { title: string; year?: string; eraId?: string; body?: string }) {
   const form = page.getByRole("main").locator("form").filter({ visible: true });
   await form.getByLabel("Title", { exact: true }).fill(title);
   await form.getByLabel("Story", { exact: true }).fill(
@@ -25,16 +25,16 @@ async function fillStory(page: Page, { title, year = "1246", eraId = "age-of-cro
 test("a writer publishes a story, and readers see it at once", async ({ page, browser }) => {
   await signInAsWriter(page, "/admin/stories/new");
   const title = `The Salt Oath ${unique()}`;
-  const form = await fillStory(page, { title, eraId: "the-sundering", year: "1300" });
+  const form = await fillStory(page, { title, eraId: "age-of-darkness", year: "1300" });
 
   // A year outside its era is refused, and nothing typed is lost.
   await form.getByRole("button", { name: "Save draft" }).click();
-  await expect(form.getByText("The Sundering runs from 0 AS to 112 AS")).toBeVisible();
-  await expect(form.getByLabel("Era")).toHaveValue("the-sundering");
+  await expect(form.getByText("The Age of Darkness runs from 0 AR to 869 AR")).toBeVisible();
+  await expect(form.getByLabel("Era")).toHaveValue("age-of-darkness");
   await expect(form.getByLabel("Region")).toHaveValue("silka");
   await expect(form.getByLabel("Story", { exact: true })).toHaveValue(/jar of salt/);
 
-  await form.getByLabel("Era").selectOption("age-of-crowns");
+  await form.getByLabel("Era").selectOption("age-of-magic");
   await form.getByLabel(/^Year/).fill("1246");
   await form.getByLabel("Status").selectOption("published");
   await form.getByLabel("Link another story").selectOption({ label: "The Last Lamp of Varrow" });

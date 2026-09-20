@@ -25,10 +25,10 @@ test.describe("library", () => {
 
   test("era filter toggles on and off", async ({ page }) => {
     await page.goto("/stories");
-    await page.getByRole("link", { name: /^The Age of Crowns/ }).first().click();
-    await expect(page).toHaveURL(/era=age-of-crowns/);
+    await page.getByRole("link", { name: /^The Age of Magic/ }).first().click();
+    await expect(page).toHaveURL(/era=age-of-magic/);
     await expect(page.locator("ol article h2")).toHaveCount(2);
-    await page.getByRole("link", { name: /^The Age of Crowns/ }).first().click();
+    await page.getByRole("link", { name: /^The Age of Magic/ }).first().click();
     await expect(page).toHaveURL(/\/stories$/);
     await expect(page.locator("ol article h2")).toHaveCount(3);
   });
@@ -42,7 +42,7 @@ test.describe("library", () => {
     await expect(page).toHaveURL(/from=1000/);
     await expect(page).toHaveURL(/sort=title/);
     await expect(page.locator("ol article h2")).toHaveText(["The Last Lamp of Varrow"]);
-    await expect(page.getByText("between 1000 AS and 1249 AS")).toBeVisible();
+    await expect(page.getByText("between 1000 AR and 1249 AR")).toBeVisible();
   });
 
   test("shows a way out when nothing matches", async ({ page }) => {
@@ -78,8 +78,8 @@ test.describe("map and timeline", () => {
 
   test("timeline groups stories under their era", async ({ page }) => {
     await page.goto("/timeline");
-    const crowns = page.locator("section#age-of-crowns");
+    const crowns = page.locator("section#age-of-magic");
     await expect(crowns.locator("h3")).toHaveText(["The Last Lamp of Varrow", "What the Ash Remembers"]);
-    await expect(page.locator("section#elder-days")).toContainText("No tales from this age yet.");
+    await expect(page.locator("section#age-of-chaos")).toContainText("No tales from this age yet.");
   });
 });

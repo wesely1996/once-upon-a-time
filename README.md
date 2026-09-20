@@ -86,7 +86,9 @@ Without Upstash Redis configured, accounts live in memory and reset when the dev
 
 ## Content
 
-All content lives in the repository. The Writer's desk writes these files for you; you can also edit them by hand:
+The world (regions, eras, maps) lives in the repository. Stories live in the database on the live site;
+`data/stories.json` and `content/stories/` are their backup and the seed for an empty database
+(`npm run content:export`), and start out empty. The tests read `e2e/fixtures/` instead.
 
 ```
 data/

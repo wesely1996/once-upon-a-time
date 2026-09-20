@@ -14,6 +14,9 @@ export const instant = false;
 
 export async function generateStaticParams() {
   const stories = await listStories();
+  // Cache Components needs at least one path to check the route with; while the
+  // library is empty, a slug that can't exist stands in and 404s like any other.
+  if (stories.length === 0) return [{ slug: "no-tales-yet" }];
   return stories.map((story) => ({ slug: story.slug }));
 }
 

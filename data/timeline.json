@@ -1,30 +1,46 @@
 {
-  "calendarName": "Reckoning of the Sundering",
-  "yearSuffix": "AS",
+  "calendarName": "Reckoning of the Ages",
+  "yearSuffix": "AR",
   "eras": [
     {
-      "id": "elder-days",
-      "name": "The Elder Days",
-      "description": "The age of dragons and the first kingdoms, before the sky broke.",
-      "startYear": -4000,
-      "endYear": -1,
+      "id": "age-of-chaos",
+      "name": "The Age of Chaos",
+      "description": "The world before shape or law, when nothing held and nothing lasted.",
+      "startYear": -1000000,
+      "endYear": -100000,
       "order": 1
     },
     {
-      "id": "the-sundering",
-      "name": "The Sundering",
-      "description": "The century of fire when the old empire fell and the Ashen Reach was born.",
-      "startYear": 0,
-      "endYear": 112,
+      "id": "age-of-gods",
+      "name": "The Age of Gods",
+      "description": "The gods walk the young world and make it fit to live in.",
+      "startYear": -99999,
+      "endYear": -10000,
       "order": 2
     },
     {
-      "id": "age-of-crowns",
-      "name": "The Age of Crowns",
-      "description": "Kingdoms, guilds and free cities rise from the ruins, and keep a wary eye on the ash.",
-      "startYear": 113,
-      "endYear": null,
+      "id": "war-of-the-eternals",
+      "name": "The War of the Eternals",
+      "description": "The powers that made the world turn on one another, and the world is nearly unmade.",
+      "startYear": -9999,
+      "endYear": -1,
       "order": 3
+    },
+    {
+      "id": "age-of-darkness",
+      "name": "The Age of Darkness",
+      "description": "The gods are silent, magic is lost, and the survivors count the years from the end of the war.",
+      "startYear": 0,
+      "endYear": 869,
+      "order": 4
+    },
+    {
+      "id": "age-of-magic",
+      "name": "The Age of Magic",
+      "description": "Magic returns to the world, and the present day is written in it.",
+      "startYear": 870,
+      "endYear": null,
+      "order": 5
     }
   ]
 }

@@ -1,3 +1,6 @@
+import { cp, mkdir } from "node:fs/promises";
+import path from "node:path";
+import { createContentPaths, type ContentPaths } from "./adapters/fs/paths";
 import type { Region, Story, Timeline } from "./types";
 
 let counter = 0;
@@ -43,3 +46,23 @@ export const testTimeline: Timeline = {
     { id: "age-of-crowns", name: "The Age of Crowns", startYear: 113, endYear: null, order: 3 },
   ],
 };
+
+/**
+ * A content root for tests: the real world data (regions, eras, maps) with the
+ * fixture stories from e2e/fixtures, since the library itself starts empty.
+ */
+export function fixtureContentPaths(): ContentPaths {
+  const world = createContentPaths(process.cwd());
+  const fixtures = createContentPaths(path.join(process.cwd(), "e2e", "fixtures"));
+  return { ...world, stories: fixtures.stories, storiesDir: fixtures.storiesDir, storyBody: fixtures.storyBody };
+}
+
+/** Copies that same content into `root`, for tests that write to a throwaway folder. */
+export async function copyFixtureContent(root: string) {
+  await mkdir(path.join(root, "data"), { recursive: true });
+  for (const file of ["regions.json", "timeline.json", "maps.json"]) {
+    await cp(path.join(process.cwd(), "data", file), path.join(root, "data", file));
+  }
+  await cp(path.join(process.cwd(), "e2e", "fixtures", "data", "stories.json"), path.join(root, "data", "stories.json"));
+  await cp(path.join(process.cwd(), "e2e", "fixtures", "content"), path.join(root, "content"), { recursive: true });
+}

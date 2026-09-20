@@ -19,6 +19,7 @@ decisions: `docs/ARCHITECTURE.md`.
 - `npm run check` — lint + typecheck + tests + content validation (run before every commit)
 - `npm test` — Vitest (pure logic in `lib/**/*.test.ts`)
 - `npm run validate:content` — cross-checks data/*.json and content/stories/*.mdx
+- `npm run validate:fixtures` — the same for the e2e fixture stories (`--stories e2e/fixtures`)
 - `npm run test:e2e` — Playwright (desktop + mobile + accounts/writer) + axe, against a fresh production
   build on :3100 reading a throwaway copy of the content (`.e2e-content/`). Keep workers low.
 - `npm run build` — production build; must stay green
@@ -28,9 +29,12 @@ decisions: `docs/ARCHITECTURE.md`.
   `CONTENT_REDIS_TEST=1 node --env-file=.env.local node_modules/vitest/vitest.mjs run store.redis`
 
 ## Content model (files; the database mirrors it)
-- `data/stories.json` — story metadata array (one row per story, Sheets/DB-shaped)
+- `data/stories.json` — story metadata array (one row per story, Sheets/DB-shaped). **Empty**: the
+  library is written in the live database; these files are a backup/seed (`npm run content:export`).
 - `content/stories/<story-id>.mdx` — story body; filename is the ULID, never the slug
-- `data/regions.json` (25 nations; provinces via parentId), `data/timeline.json` (eras),
+- `e2e/fixtures/` — the stories the tests read (`scripts/e2e-content.mjs` = real world data + these)
+- `data/regions.json` (25 nations; provinces via parentId), `data/timeline.json` (five eras: Chaos,
+  Gods, War of the Eternals, Darkness, Magic (current); years counted from the Age of Darkness, "AR"),
   `data/maps.json` (author's map art in `public/maps/` + invisible clickable paths, image pixel coords)
 - Links between stories use `targetId` (ULID); backlinks are computed, never stored
 - `wordCount` / `readingMinutes` are derived — recompute on every body change

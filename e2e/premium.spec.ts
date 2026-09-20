@@ -53,3 +53,27 @@ test("free stories are the same for everyone", async ({ page }) => {
   await expect(page.locator(".story-body").getByText("something already inside the walls")).toBeVisible();
   await expect(page.locator(".story-body")).toHaveCount(1);
 });
+
+const MEMBERS_STORY = "/stories/oath-beneath-the-ironmarch";
+const MEMBERS_TEASER = "out of a hold that had once fed three thousand"; // paragraph 2: the end of the teaser
+const MEMBERS_LATER = "a single lantern was burning"; // the last line: accounts only
+
+test("a members' story needs only an account: visitors get the teaser and a way in", async ({ page, request }) => {
+  const html = await (await request.get(MEMBERS_STORY)).text();
+  expect(html).toContain(MEMBERS_TEASER);
+  expect(html).not.toContain(MEMBERS_LATER);
+
+  await page.goto(MEMBERS_STORY);
+  await expect(page.getByText("The rest of this tale is for readers with an account.")).toBeVisible();
+  await expect(page.getByText("It costs nothing")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Sign in" })).toHaveAttribute(
+    "href",
+    `/login?next=${encodeURIComponent(MEMBERS_STORY)}`,
+  );
+});
+
+test("any signed-in reader reads a members' story in full", async ({ page }) => {
+  await signIn(page, "Sign in as a test reader", MEMBERS_STORY);
+  await expect(page.getByText(MEMBERS_LATER)).toBeVisible();
+  await expect(page.getByText("The rest of this tale is for readers with an account.")).toHaveCount(0);
+});

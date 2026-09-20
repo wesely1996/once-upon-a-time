@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { PremiumRemainder, PremiumRemainderPending } from "@/components/reader/premium-remainder";
+import { GatedRemainder, GatedRemainderPending } from "@/components/reader/gated-remainder";
 import { StoryBody } from "@/components/reader/story-body";
 import { StoryView } from "@/components/reader/story-view";
 import { getRegions, getStoryBody, getStoryBySlug, getTimeline, listStories } from "@/lib/content";
@@ -51,8 +51,8 @@ export default async function StoryPage({ params }: PageProps<"/stories/[slug]">
         <>
           {/* The teaser is part of the static page; the rest depends on who is reading. */}
           <StoryBody source={splitStory(body, story.teaserParagraphs ?? DEFAULT_TEASER_PARAGRAPHS).teaser} />
-          <Suspense fallback={<PremiumRemainderPending />}>
-            <PremiumRemainder story={story} />
+          <Suspense fallback={<GatedRemainderPending />}>
+            <GatedRemainder story={story} />
           </Suspense>
         </>
       )}

@@ -15,7 +15,8 @@ export const slugSchema = z
 /** ULID — stable identity for stories; filenames and links use it, never the slug. */
 export const storyIdSchema = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/, "Must be a ULID");
 
-export const accessLevelSchema = z.enum(["free", "premium"]);
+/** "members": free, but only for signed-in readers. "premium": for members with a subscription. */
+export const accessLevelSchema = z.enum(["free", "members", "premium"]);
 export const storyStatusSchema = z.enum(["draft", "published", "archived"]);
 export const storyLinkKindSchema = z.enum([
   "sequel",

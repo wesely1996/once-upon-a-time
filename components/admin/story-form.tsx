@@ -5,7 +5,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { saveStory } from "@/app/admin/actions";
 import { initialStoryFormState } from "@/lib/admin/story-form";
-import type { Region, Story, StoryLink, StoryLinkKind, StoryStatus, Timeline } from "@/lib/content";
+import type { AccessLevel, Region, Story, StoryLink, StoryLinkKind, StoryStatus, Timeline } from "@/lib/content";
 import { linkKindLabels } from "@/lib/content/links";
 import { slugify } from "@/lib/content/write";
 
@@ -197,8 +197,9 @@ function StoryFormFields({
           </Field>
           <Field label="Access" name="access" error={errors.access}>
             {(props) => (
-              <select {...props} value={access} onChange={(e) => setAccess(e.target.value as "free" | "premium")} className={inputClass}>
+              <select {...props} value={access} onChange={(e) => setAccess(e.target.value as AccessLevel)} className={inputClass}>
                 <option value="free">Free for everyone</option>
+                <option value="members">Free, with an account</option>
                 <option value="premium">Premium (members only)</option>
               </select>
             )}
@@ -216,8 +217,8 @@ function StoryFormFields({
               )}
             </Field>
           )}
-          {access === "premium" && (
-            <Field label="Free preview" name="teaserParagraphs" error={errors.teaserParagraphs} hint="Paragraphs non-members can read.">
+          {access !== "free" && (
+            <Field label="Free preview" name="teaserParagraphs" error={errors.teaserParagraphs} hint="Paragraphs anyone can read before the gate.">
               {(props) => (
                 <input {...props} type="number" min={0} max={20} defaultValue={value("teaserParagraphs", story?.teaserParagraphs ?? 3)} className={inputClass} />
               )}

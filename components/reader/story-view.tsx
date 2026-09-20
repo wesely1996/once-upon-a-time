@@ -4,7 +4,7 @@ import { formatTimelinePosition } from "@/lib/content/format";
 import { chronologicalNeighbors, resolveStoryLinks } from "@/lib/content/links";
 import type { Region, Story, Timeline } from "@/lib/content";
 import { LinkedStories } from "./linked-stories";
-import { PremiumBadge } from "./premium-badge";
+import { AccessBadge } from "./access-badge";
 import { StoryNav } from "./story-nav";
 
 interface StoryViewProps {
@@ -65,7 +65,7 @@ export function StoryView({ story, children, published, regions, timeline, notic
                 </>
               )}
               . {story.readingMinutes} min read.
-              {story.access === "premium" && <PremiumBadge className="ml-2" />}
+              <AccessBadge access={story.access} className="ml-2" />
             </p>
           </header>
 

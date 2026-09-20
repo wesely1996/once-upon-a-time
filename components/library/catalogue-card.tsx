@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PremiumBadge } from "@/components/reader/premium-badge";
+import { AccessBadge } from "@/components/reader/access-badge";
 import { splitYear } from "@/lib/content/format";
 import type { Region, Story, Timeline } from "@/lib/content";
 
@@ -48,7 +48,7 @@ export function CatalogueCard({ story, regions, timeline, headingLevel: Heading 
           <p className="mt-3 flex flex-wrap gap-x-4 text-sm text-muted">
             {story.authorName && <span>By {story.authorName}</span>}
             <span>{story.readingMinutes} min read</span>
-            {story.access === "premium" && <PremiumBadge />}
+            <AccessBadge access={story.access} />
           </p>
         </div>
         {story.cover && (

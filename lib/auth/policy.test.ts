@@ -44,3 +44,23 @@ describe("canEditStory", () => {
     expect(canEditStory(makeStory({ authorId: "u1" }), { kind: "anonymous" })).toBe(false);
   });
 });
+
+describe("canReadFull, by access level", () => {
+  const member = user("reader", ["read:premium"]);
+  const reader = user("reader");
+  const visitor: Viewer = { kind: "anonymous" };
+
+  it("opens members' stories to any account, but not to visitors", () => {
+    const story = makeStory({ access: "members" });
+    expect(canReadFull(story, visitor)).toBe(false);
+    expect(canReadFull(story, reader)).toBe(true);
+    expect(canReadFull(story, member)).toBe(true);
+  });
+
+  it("still keeps premium stories for members and writers", () => {
+    const story = makeStory({ access: "premium" });
+    expect(canReadFull(story, reader)).toBe(false);
+    expect(canReadFull(story, member)).toBe(true);
+    expect(canReadFull(story, user("writer", ["write:stories", "read:premium"]))).toBe(true);
+  });
+});

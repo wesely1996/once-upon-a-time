@@ -36,6 +36,15 @@ describe.skipIf(!enabled)("Redis content store (Upstash)", () => {
     expect(await store.getBody(b.id)).toBe('{"not":"an object"}\n');
   });
 
+  it("seeds even when an old key layout left a version counter behind", async () => {
+    const stale = createRedisDocumentStore(redis, storySchema, `${prefix}stale:`);
+    await redis.set(`${prefix}stale:version`, "7");
+
+    expect(await stale.read()).toBeNull();
+    await stale.seed([a], { [a.id]: "body" });
+    expect(await stale.read()).toEqual({ version: 1, documents: [a] });
+  });
+
   it("commits only at the expected version, keeping history newest first", async () => {
     const edited = { ...a, title: "Edited" };
     const previous = { savedAt: a.updatedAt, document: a, body: "42" };

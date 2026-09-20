@@ -54,8 +54,10 @@ export function documentKeys(prefix: string) {
 }
 
 // KEYS: version, index, body 1..n   ARGV: index JSON, body 1..n JSON
+// The index is what tells us this kind of document has been stored: a version
+// counter on its own (left by an earlier key layout) must not block seeding.
 const SEED = `
-if redis.call('EXISTS', KEYS[1]) == 1 then return 0 end
+if redis.call('EXISTS', KEYS[2]) == 1 then return 0 end
 redis.call('SET', KEYS[2], ARGV[1])
 for i = 3, #KEYS do redis.call('SET', KEYS[i], ARGV[i - 1]) end
 redis.call('SET', KEYS[1], '1')

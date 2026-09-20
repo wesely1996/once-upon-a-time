@@ -1,4 +1,5 @@
-import type { CoverImage, Region, RegionMap, Story, StoryQuery, Timeline } from "./types";
+import type { CoverImage, Region, RegionMap, Story, StoryQuery, StoryStatus, Timeline, WorldEntry, WorldEntryKind } from "./types";
+import type { WorldEntryDraft } from "./world";
 import type { StoryDraft } from "./write";
 
 /**
@@ -15,6 +16,29 @@ export interface StoryRepository {
   getBody(id: string): Promise<string | null>;
 }
 
+export interface WorldEntryQuery {
+  kind?: WorldEntryKind;
+  /** Default "published". Readers never see anything else. */
+  status?: StoryStatus | "any";
+  regionId?: string;
+}
+
+/** Characters, locations and whatever the World holds next. */
+export interface WorldEntryRepository {
+  list(query?: WorldEntryQuery): Promise<WorldEntry[]>;
+  getById(id: string): Promise<WorldEntry | null>;
+  getBySlug(slug: string): Promise<WorldEntry | null>;
+  getBody(id: string): Promise<string | null>;
+}
+
+export interface WorldEntryWriter {
+  create(id: string, draft: WorldEntryDraft, body: string): Promise<WorldEntry>;
+  /** Fails with StoryConflictError if the entry changed since `expectedUpdatedAt`. */
+  update(id: string, draft: WorldEntryDraft, body: string, expectedUpdatedAt: string): Promise<WorldEntry>;
+  saveImage(entryId: string, image: CoverUpload): Promise<Omit<CoverImage, "alt">>;
+}
+
+/** Nations, eras and maps: the fixed world the stories and entries sit in. */
 export interface WorldRepository {
   getRegions(): Promise<Region[]>;
   getTimeline(): Promise<Timeline>;
@@ -61,5 +85,6 @@ export interface StoryHistory {
 
 export interface Repositories {
   stories: StoryRepository;
+  entries: WorldEntryRepository;
   world: WorldRepository;
 }

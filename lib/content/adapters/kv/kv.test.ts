@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import type { CoverStore } from "../../repository";
+import type { Story } from "../../types";
 import { CoversUnavailableError, StoryConflictError, StoryValidationError, type StoryDraft } from "../../write";
 import { fixtureContentPaths } from "../../test-fixtures";
 import { createFsWorld, readFsContent } from "../fs";
-import { createKvContent } from "./index";
-import { createMemoryContentStore, HISTORY_LIMIT, type ContentStore } from "./store";
+import { createKvStories } from "./index";
+import { createMemoryDocumentStore, HISTORY_LIMIT, type DocumentStore } from "./store";
 
 const NEW_ID = "01M2V0000000000000000000AA";
 const LAMP_ID = "01M2TZKSEC50JJ5MAH78S5RB7C";
@@ -22,10 +23,10 @@ const draft: StoryDraft = {
 /** A database backend over an in-memory store, seeded from the repository's real content. */
 const paths = fixtureContentPaths();
 
-function setup({ store = createMemoryContentStore(), covers = null as CoverStore | null } = {}) {
+function setup({ store = createMemoryDocumentStore<Story>(), covers = null as CoverStore | null } = {}) {
   let now = Date.parse("2026-09-19T12:00:00.000Z");
   const seed = vi.fn(() => readFsContent(paths));
-  const content = createKvContent(store, {
+  const content = createKvStories(store, {
     world: createFsWorld(paths),
     seed,
     covers,
@@ -98,8 +99,8 @@ describe("stories in the database", () => {
   });
 
   it("redoes a save when another save lands between reading and writing", async () => {
-    const store = createMemoryContentStore();
-    const racing: ContentStore = { ...store, commit: vi.fn().mockResolvedValueOnce(false).mockImplementation(store.commit) };
+    const store = createMemoryDocumentStore<Story>();
+    const racing: DocumentStore<Story> = { ...store, commit: vi.fn().mockResolvedValueOnce(false).mockImplementation(store.commit) };
     const { writer, stories } = setup({ store: racing });
 
     await writer.create(NEW_ID, draft, "Body.");
@@ -108,7 +109,7 @@ describe("stories in the database", () => {
   });
 
   it("gives up with a conflict if the database keeps moving", async () => {
-    const store = createMemoryContentStore();
+    const store = createMemoryDocumentStore<Story>();
     const { writer } = setup({ store: { ...store, commit: async () => false } });
     await expect(writer.create(NEW_ID, draft, "Body.")).rejects.toBeInstanceOf(StoryConflictError);
   });

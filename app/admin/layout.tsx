@@ -44,6 +44,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
               )}
             </Link>
           )}
+          <Link href="/admin/world" className="text-muted hover:text-accent">
+            World
+          </Link>
           <Link href="/settings/profile" className="text-muted hover:text-accent">
             Your profile
           </Link>

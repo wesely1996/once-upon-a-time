@@ -8,6 +8,8 @@ import type {
   storyLinkSchema,
   storySchema,
   storyStatusSchema,
+  worldEntryKindSchema,
+  worldEntrySchema,
   timelineFileSchema,
   timelinePositionSchema,
   regionMapSchema,
@@ -20,6 +22,8 @@ export type CoverImage = z.infer<typeof coverImageSchema>;
 export type TimelinePosition = z.infer<typeof timelinePositionSchema>;
 export type StoryLink = z.infer<typeof storyLinkSchema>;
 export type Story = z.infer<typeof storySchema>;
+export type WorldEntryKind = z.infer<typeof worldEntryKindSchema>;
+export type WorldEntry = z.infer<typeof worldEntrySchema>;
 export type Region = z.infer<typeof regionSchema>;
 export type Era = z.infer<typeof eraSchema>;
 export type Timeline = z.infer<typeof timelineFileSchema>;

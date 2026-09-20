@@ -27,6 +27,8 @@ publishes new stories from a web form. Nobody edits files or databases by hand.
   static, and the rest of the text is only fetched once the reader's access is confirmed, so it never
   reaches anyone else. Set `DEMO_MEMBERSHIP=1` to add a "Try a membership" account for trying premium
   before payments exist.
+- **The World**: characters and locations with their own pages, pictures and descriptions, linked
+  from stories (and each other) by writing `@their-address` in the text.
 - **Writer profiles**: every account can choose an alias, a name, a few words and a portrait
   (`/settings/profile`). A writer's byline links to their profile at `/profiles/<alias>`, which lists
   their tales. Readers can have a profile too.
@@ -102,6 +104,9 @@ data/
   maps.json         the maps: artwork + clickable areas (world map, and detail maps such as Zarkatal)
 content/stories/
   <story-id>.mdx    one body per story, named by its id (a ULID), not its slug
+data/world.json     the World: characters and locations
+content/world/
+  <entry-id>.mdx    one account per world entry
 public/covers/      cover images (optional)
 public/maps/        map artwork (WebP)
 ```

@@ -16,12 +16,18 @@ const readJson = (file: string): unknown => JSON.parse(readFileSync(path.join(ro
 const flag = process.argv.indexOf("--stories");
 const storyRoot = flag > -1 ? process.argv[flag + 1] : ".";
 
-const bodiesDir = path.join(root, storyRoot, "content", "stories");
-const bodies = new Map(
-  readdirSync(bodiesDir)
-    .filter((file) => file.endsWith(".mdx"))
-    .map((file) => [path.basename(file, ".mdx"), readFileSync(path.join(bodiesDir, file), "utf8")]),
-);
+const readBodies = (dir: string) =>
+  new Map(
+    existsSync(dir)
+      ? readdirSync(dir)
+          .filter((file) => file.endsWith(".mdx"))
+          .map((file) => [path.basename(file, ".mdx"), readFileSync(path.join(dir, file), "utf8")] as const)
+      : [],
+  );
+
+const bodies = readBodies(path.join(root, storyRoot, "content", "stories"));
+const worldBodies = readBodies(path.join(root, storyRoot, "content", "world"));
+const worldFile = path.join(root, storyRoot, "data", "world.json");
 
 const issues = validateContent({
   stories: readJson(path.join(storyRoot, "data/stories.json")),
@@ -29,6 +35,8 @@ const issues = validateContent({
   timeline: readJson("data/timeline.json"),
   maps: readJson("data/maps.json"),
   bodies,
+  world: existsSync(worldFile) ? JSON.parse(readFileSync(worldFile, "utf8")) : [],
+  worldBodies,
   assetExists: (publicPath) => existsSync(path.join(root, "public", publicPath)),
 });
 
@@ -40,5 +48,7 @@ for (const issue of issues) {
 const errors = issues.filter((i) => i.level === "error").length;
 const warnings = issues.length - errors;
 const where = storyRoot === "." ? "the library" : storyRoot;
-console.log(`\n${bodies.size} story bodies checked in ${where} · ${errors} error(s) · ${warnings} warning(s)`);
+console.log(
+  `\n${bodies.size} story bodies and ${worldBodies.size} world entries checked in ${where} · ${errors} error(s) · ${warnings} warning(s)`,
+);
 process.exit(errors > 0 ? 1 : 0);

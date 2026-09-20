@@ -162,6 +162,21 @@ body {
   text-indent: 1.4em;
 }
 
+/* @mentions: a quiet way into the World, so the page still reads as prose. */
+.story-body a.mention {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.25em;
+}
+
+.story-body a.mention:hover,
+.story-body a.mention:focus-visible {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
 /* The rest of a premium story streams in as a second block; it carries on the
    same text, so no second initial and the first paragraph is indented. */
 .story-body-continued > p:first-of-type {

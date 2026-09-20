@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getContent } from "./backend";
 import type { Repositories } from "./repository";
 import type { StoryQuery } from "./types";
+import type { WorldEntryQuery } from "./repository";
 
 export type * from "./types";
 
@@ -16,6 +17,10 @@ const repos = () => (content ??= getContent());
 export const contentTags = {
   stories: "stories",
   story: (id: string) => `story:${id}`,
+  /** Characters, locations and the rest of the World. */
+  entries: "entries",
+  entry: (id: string) => `entry:${id}`,
+  /** Nations, eras and maps. */
   world: "world",
 } as const;
 
@@ -66,4 +71,32 @@ export async function getMaps() {
   cacheLife("max");
   cacheTag(contentTags.world);
   return repos().world.getMaps();
+}
+
+export async function listWorldEntries(query?: WorldEntryQuery) {
+  "use cache";
+  cacheLife("max");
+  cacheTag(contentTags.entries);
+  return repos().entries.list(query);
+}
+
+export async function getWorldEntryBySlug(slug: string) {
+  "use cache";
+  cacheLife("max");
+  cacheTag(contentTags.entries);
+  return repos().entries.getBySlug(slug);
+}
+
+export async function getWorldEntryById(id: string) {
+  "use cache";
+  cacheLife("max");
+  cacheTag(contentTags.entries);
+  return repos().entries.getById(id);
+}
+
+export async function getWorldEntryBody(id: string) {
+  "use cache";
+  cacheLife("max");
+  cacheTag(contentTags.entry(id));
+  return repos().entries.getBody(id);
 }

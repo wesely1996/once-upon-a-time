@@ -26,7 +26,7 @@ const formSchema = z.object({
   subtitle: text(300),
   excerpt: text(600),
   status: z.enum(["draft", "published", "archived"]),
-  access: z.enum(["free", "premium"]),
+  access: z.enum(["free", "members", "premium"]),
   teaserParagraphs: optionalInt(0, 20),
   eraId: z.string().min(1, "Choose an era."),
   year: z.preprocess((v) => (v === "" ? Number.NaN : Number(v)), z.number({ error: "Enter the in-world year as a whole number." }).int("Enter a whole year.")),

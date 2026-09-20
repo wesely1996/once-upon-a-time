@@ -8,6 +8,7 @@ const links: { href: Route; label: string }[] = [
   { href: "/stories", label: "Library" },
   { href: "/map", label: "Map" },
   { href: "/timeline", label: "Timeline" },
+  { href: "/world", label: "World" },
 ];
 
 export function NavLinks() {

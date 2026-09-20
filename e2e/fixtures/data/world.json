@@ -1,0 +1,28 @@
+[
+  {
+    "id": "01M2Y0000000000000000000AA",
+    "kind": "character",
+    "slug": "ilse-marrow",
+    "name": "Ilse Marrow",
+    "summary": "The last lamplighter of Varrow, who kept the lamps burning after everyone else had gone.",
+    "regionId": "silka",
+    "status": "published",
+    "authorId": "github:26310042",
+    "authorName": "Nikola",
+    "createdAt": "2026-09-20T09:00:00.000Z",
+    "updatedAt": "2026-09-20T09:00:00.000Z"
+  },
+  {
+    "id": "01M2Y0000000000000000000BB",
+    "kind": "location",
+    "slug": "varrow",
+    "name": "Varrow",
+    "summary": "A harbour town of four hundred lamps, and the fog that comes for them.",
+    "regionId": "silka",
+    "status": "published",
+    "authorId": "github:26310042",
+    "authorName": "Nikola",
+    "createdAt": "2026-09-20T09:00:00.000Z",
+    "updatedAt": "2026-09-20T09:00:00.000Z"
+  }
+]

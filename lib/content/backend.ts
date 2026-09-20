@@ -1,18 +1,20 @@
 import "server-only";
-import { getKv } from "@/lib/kv";
 import { getImageStore } from "@/lib/images/store";
-import { createFsRepositories, createFsWorld, readFsContent } from "./adapters/fs";
+import { getKv } from "@/lib/kv";
+import { createFsRepositories, createFsWorld, readFsContent, readFsWorld } from "./adapters/fs";
 import { contentPaths } from "./adapters/fs/paths";
-import { createFsCoverStore, createFsStoryWriter } from "./adapters/fs/writer";
-import { createKvContent } from "./adapters/kv";
-import { createMemoryContentStore, createRedisContentStore, type ContentStore } from "./adapters/kv/store";
-import type { CoverStore, Repositories, StoryHistory, StoryWriter } from "./repository";
+import { createFsCoverStore, createFsStoryWriter, createFsWorldEntryWriter } from "./adapters/fs/writer";
+import { createKvStories, createKvWorldEntries } from "./adapters/kv";
+import { createMemoryDocumentStore, createRedisDocumentStore, type DocumentStore, type MemoryCell } from "./adapters/kv/store";
+import type { CoverStore, Repositories, StoryHistory, StoryWriter, WorldEntryWriter } from "./repository";
+import { storySchema, worldEntrySchema } from "./schema";
+import type { Story, WorldEntry } from "./types";
 
 export class WriterUnavailableError extends Error {}
 
 /**
- * Where stories live.
- * - "fs" (default): data/stories.json and content/stories/*.mdx. Development/self-hosting.
+ * Where stories and world entries live.
+ * - "fs" (default): data/*.json and content/**. Development/self-hosting.
  * - "redis": the Upstash database. Saves are live at once and keep earlier versions.
  *   The first read fills an empty database from the files. Without Upstash
  *   (local runs, end-to-end tests) an in-memory store stands in; on Vercel it's required.
@@ -24,38 +26,52 @@ export function contentBackend(): ContentBackend {
   return process.env.CONTENT_BACKEND === "redis" ? "redis" : "fs";
 }
 
-function coverStore(): CoverStore | null {
-  // Locally the fs store also clears a story's older covers; in production
-  // every upload is a new Blob URL, so earlier versions keep their picture.
-  if (process.env.BLOB_READ_WRITE_TOKEN) return getImageStore("covers");
-  // Vercel's filesystem is read-only: local-file covers would vanish.
-  return process.env.VERCEL ? null : createFsCoverStore();
+/**
+ * Where uploads go: Vercel Blob in production, local files in development, and
+ * nothing on Vercel without a Blob store. Covers keep their own local store,
+ * which also clears a story's older covers.
+ */
+function uploads(folder: string, local: () => CoverStore): CoverStore | null {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return getImageStore(folder);
+  return process.env.VERCEL ? null : local();
 }
 
-function contentStore(): ContentStore {
+function documentStore<T>(schema: Parameters<typeof createRedisDocumentStore<T>>[1], prefix: string, cellName: string): DocumentStore<T> {
   const kv = getKv();
-  if (kv) return createRedisContentStore(kv);
+  if (kv) return createRedisDocumentStore<T>(kv, schema, prefix);
   if (process.env.VERCEL) {
     throw new Error("CONTENT_BACKEND=redis needs the Upstash database (KV_REST_API_URL and KV_REST_API_TOKEN).");
   }
   // Kept on globalThis so every part of the server (and hot reloads) share one store.
-  const g = globalThis as typeof globalThis & { __vermuntContent?: Parameters<typeof createMemoryContentStore>[0] };
-  return createMemoryContentStore((g.__vermuntContent ??= { data: null }));
+  const cells = globalThis as typeof globalThis & Record<string, MemoryCell<T> | undefined>;
+  return createMemoryDocumentStore<T>((cells[cellName] ??= { data: null }));
 }
 
-let kvContent: ReturnType<typeof createKvContent> | undefined;
+let kvContent: { stories: ReturnType<typeof createKvStories>; world: ReturnType<typeof createKvWorldEntries> } | undefined;
 
 function kv() {
-  return (kvContent ??= createKvContent(contentStore(), {
-    world: createFsWorld(contentPaths),
-    seed: () => readFsContent(contentPaths),
-    covers: coverStore(),
-  }));
+  if (kvContent) return kvContent;
+  const world = createFsWorld(contentPaths);
+  kvContent = {
+    stories: createKvStories(documentStore<Story>(storySchema, "content:", "__vermuntStories"), {
+      world,
+      seed: () => readFsContent(contentPaths),
+      covers: uploads("covers", createFsCoverStore),
+    }),
+    world: createKvWorldEntries(documentStore<WorldEntry>(worldEntrySchema, "world:", "__vermuntWorld"), {
+      world,
+      seed: () => readFsWorld(contentPaths),
+      covers: uploads("world", () => getImageStore("world")!),
+    }),
+  };
+  return kvContent;
 }
 
 /** Uncached content reads. Public pages use the cached reads in ./index.ts, which call this. */
 export function getContent(): Repositories {
-  if (contentBackend() === "redis") return { stories: kv().stories, world: createFsWorld(contentPaths) };
+  if (contentBackend() === "redis") {
+    return { stories: kv().stories.stories, entries: kv().world.entries, world: createFsWorld(contentPaths) };
+  }
   return createFsRepositories();
 }
 
@@ -67,7 +83,7 @@ export const getDeskContent = getContent;
 
 /** The story writer for this environment. */
 export function getStoryWriter(): StoryWriter {
-  if (contentBackend() === "redis") return kv().writer;
+  if (contentBackend() === "redis") return kv().stories.writer;
   if (process.env.VERCEL) {
     // Vercel's filesystem is read-only: local-file saves would vanish.
     throw new WriterUnavailableError("Saving isn't available on this deployment. Set CONTENT_BACKEND=redis to save stories in the database.");
@@ -75,7 +91,16 @@ export function getStoryWriter(): StoryWriter {
   return createFsStoryWriter();
 }
 
+/** The writer for characters, locations and the rest of the World. */
+export function getWorldEntryWriter(): WorldEntryWriter {
+  if (contentBackend() === "redis") return kv().world.writer;
+  if (process.env.VERCEL) {
+    throw new WriterUnavailableError("Saving isn't available on this deployment. Set CONTENT_BACKEND=redis to save the World in the database.");
+  }
+  return createFsWorldEntryWriter();
+}
+
 /** Earlier versions of stories; null for the file backend (use git history there). */
 export function getStoryHistory(): StoryHistory | null {
-  return contentBackend() === "redis" ? kv().history : null;
+  return contentBackend() === "redis" ? kv().stories.history : null;
 }

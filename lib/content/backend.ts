@@ -1,6 +1,6 @@
 import "server-only";
 import { getKv } from "@/lib/kv";
-import { createBlobCoverStore } from "./adapters/blob/covers";
+import { getImageStore } from "@/lib/images/store";
 import { createFsRepositories, createFsWorld, readFsContent } from "./adapters/fs";
 import { contentPaths } from "./adapters/fs/paths";
 import { createFsCoverStore, createFsStoryWriter } from "./adapters/fs/writer";
@@ -25,8 +25,9 @@ export function contentBackend(): ContentBackend {
 }
 
 function coverStore(): CoverStore | null {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (token) return createBlobCoverStore(token);
+  // Locally the fs store also clears a story's older covers; in production
+  // every upload is a new Blob URL, so earlier versions keep their picture.
+  if (process.env.BLOB_READ_WRITE_TOKEN) return getImageStore("covers");
   // Vercel's filesystem is read-only: local-file covers would vanish.
   return process.env.VERCEL ? null : createFsCoverStore();
 }

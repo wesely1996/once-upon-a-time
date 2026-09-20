@@ -27,6 +27,9 @@ publishes new stories from a web form. Nobody edits files or databases by hand.
   static, and the rest of the text is only fetched once the reader's access is confirmed, so it never
   reaches anyone else. Set `DEMO_MEMBERSHIP=1` to add a "Try a membership" account for trying premium
   before payments exist.
+- **Writer profiles**: every account can choose an alias, a name, a few words and a portrait
+  (`/settings/profile`). A writer's byline links to their profile at `/profiles/<alias>`, which lists
+  their tales. Readers can have a profile too.
 - **Content validation**: one command checks that every reference between stories,
   regions and eras is intact.
 

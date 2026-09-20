@@ -9,6 +9,8 @@ import { StoryNav } from "./story-nav";
 
 interface StoryViewProps {
   story: Story;
+  /** The writer's profile, when they have one: the byline then links to it. */
+  author?: { name: string; alias?: string } | null;
   /** The story text (and, for premium stories, whatever follows the teaser). */
   children: React.ReactNode;
   /** Published stories, for links, backlinks and chronology. */
@@ -20,7 +22,7 @@ interface StoryViewProps {
 }
 
 /** The reading layout, shared by the public story page and the writer's preview. */
-export function StoryView({ story, children, published, regions, timeline, notice }: StoryViewProps) {
+export function StoryView({ story, author, children, published, regions, timeline, notice }: StoryViewProps) {
   const region = regions.find((r) => r.id === story.regionId);
   const era = timeline.eras.find((e) => e.id === story.timeline.eraId);
   const { outgoing, backlinks } = resolveStoryLinks(story, published);
@@ -42,9 +44,16 @@ export function StoryView({ story, children, published, regions, timeline, notic
             {story.subtitle && (
               <p className="mx-auto mt-4 max-w-[36ch] font-display text-xl text-muted italic text-balance">{story.subtitle}</p>
             )}
-            {story.authorName && (
+            {(author?.name ?? story.authorName) && (
               <p className="mt-5 font-display text-lg">
-                <span className="text-muted italic">Written by</span> {story.authorName}
+                <span className="text-muted italic">Written by</span>{" "}
+                {author?.alias ? (
+                  <Link href={`/profiles/${author.alias}`} className="underline decoration-rule underline-offset-4 hover:text-accent">
+                    {author.name}
+                  </Link>
+                ) : (
+                  (author?.name ?? story.authorName)
+                )}
               </p>
             )}
             <p className="mt-6 text-base text-muted">

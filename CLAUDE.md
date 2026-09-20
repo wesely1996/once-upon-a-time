@@ -77,7 +77,13 @@ decisions: `docs/ARCHITECTURE.md`.
   read as anonymous. The sign-in page only signs in. New writers join only through the admin's invite link (`/join/<secret>`,
   secret in Redis, shown and replaced on `/admin/writers`); a sign-in carrying a valid invite files the
   request (`requestWriterAccessWithInvite`). Account ids are `github:<id>` / `google:<sub>`; no account linking.
-- Stories carry `authorId` + `authorName` (byline). `canEditStory` (`lib/auth/policy.ts`): writers only
+- Profiles: any account can set one (`lib/users/profiles.ts`): unique lower-case `alias` (claimed via
+  `claimAlias`, key `alias:<alias>`), display name, bio, portrait. Editing: `/settings/profile`;
+  public page `/profiles/<alias>` (writers' stories listed there). Cached reads + tags:
+  `lib/users/public.ts` (`updateTag(profileTags.*)` after a save). Readers can have one too.
+- Uploads go through `lib/images` (`readImageUpload` + `getImageStore(folder)`: Vercel Blob, else
+  public/<folder> locally, nothing on Vercel without Blob). Covers use it via `lib/content/backend.ts`.
+- Stories carry `authorId` + `authorName` (byline; the story page links it to the writer's profile). `canEditStory` (`lib/auth/policy.ts`): writers only
   their own, admins any (and they reassign via the form's "Written by"). Check it in every desk page and action.
 - Every admin page and Server Action calls `getWriterOrRedirect` / `assertWriter` itself.
 - Users + reader settings: `lib/users` (Upstash Redis; in-memory fallback in dev).

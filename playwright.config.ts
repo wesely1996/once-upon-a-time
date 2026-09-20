@@ -32,20 +32,20 @@ export default defineConfig({
     {
       name: "desktop",
       use: { ...devices["Desktop Chrome"], colorScheme: "light" },
-      testIgnore: /accounts|writer|premium|approval|warmup/,
+      testIgnore: /accounts|writer|premium|approval|profiles|warmup/,
       dependencies: ["warmup"],
     },
     {
       name: "mobile",
       use: { ...devices["Pixel 7"], colorScheme: "light" },
-      testIgnore: /accounts|writer|premium|approval|warmup/,
+      testIgnore: /accounts|writer|premium|approval|profiles|warmup/,
       dependencies: ["warmup"],
     },
     // Then the suites that sign in and change content.
     {
       name: "accounts",
       use: { ...devices["Desktop Chrome"], colorScheme: "light" },
-      testMatch: /(accounts|writer|premium|approval)\.spec\.ts/,
+      testMatch: /(accounts|writer|premium|approval|profiles)\.spec\.ts/,
       dependencies: ["desktop", "mobile"],
     },
   ],

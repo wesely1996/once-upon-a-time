@@ -24,6 +24,9 @@ export async function AccountMenu() {
           Writer&rsquo;s desk
         </Link>
       )}
+      <Link href="/settings/profile" className="hidden text-muted hover:text-accent sm:inline">
+        Your profile
+      </Link>
       <form action={signOut} className="flex items-baseline gap-2">
         <span className="hidden text-sm text-muted md:inline">{viewer.user.name}</span>
         <button type="submit" className="text-muted underline-offset-4 hover:text-accent hover:underline">

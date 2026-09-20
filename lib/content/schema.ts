@@ -75,6 +75,34 @@ export const storySchema = z.object({
 
 export const storiesFileSchema = z.array(storySchema);
 
+/**
+ * What the World holds. More kinds can follow (items, houses, beasts); each one
+ * is a tab under /world and needs nothing but an entry here and a label.
+ */
+export const worldEntryKindSchema = z.enum(["character", "location"]);
+
+/** A person, place or thing of Vermunt: the world behind the stories. */
+export const worldEntrySchema = z.object({
+  id: storyIdSchema,
+  kind: worldEntryKindSchema,
+  /** Unique across the whole World, so @mentions can name an entry on their own. */
+  slug: slugSchema,
+  name: z.string().min(1).max(120),
+  /** One line, shown in lists and when something links here. */
+  summary: z.string().max(300).optional(),
+  image: coverImageSchema.optional(),
+  /** Where in Vermunt: the region a place sits in, or a person belongs to. */
+  regionId: slugSchema.optional(),
+  tags: z.array(z.string()).optional(),
+  status: storyStatusSchema,
+  authorId: z.string().min(1).max(200).optional(),
+  authorName: z.string().min(1).max(120).optional(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const worldFileSchema = z.array(worldEntrySchema);
+
 export const regionSchema = z.object({
   id: slugSchema,
   slug: slugSchema,

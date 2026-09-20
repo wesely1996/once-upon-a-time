@@ -11,6 +11,7 @@ for (const file of ["regions.json", "timeline.json", "maps.json"]) {
   await cp(`data/${file}`, `${target}/data/${file}`);
 }
 await cp("e2e/fixtures/data/stories.json", `${target}/data/stories.json`);
+await cp("e2e/fixtures/data/world.json", `${target}/data/world.json`);
 await cp("e2e/fixtures/content", `${target}/content`, { recursive: true });
 await cp("public/covers", `${target}/public/covers`, { recursive: true }).catch(() => {});
 

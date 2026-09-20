@@ -144,3 +144,36 @@ test("an expired writer session can't save, and says so", async ({ page, context
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Your writer session has ended");
   await expect(form.getByLabel("Story", { exact: true })).toHaveValue(/jar of salt/);
 });
+
+test("a writer adds a character to the World, and a story can point at it", async ({ page, browser }) => {
+  const name = `Bren of the Ashen Reach ${unique()}`;
+  const slug = `bren-${unique()}`;
+  await signInAsWriter(page, "/admin/world/new?kind=character");
+  const form = page.getByRole("main").locator("form").filter({ visible: true });
+  await form.getByLabel("Name").fill(name);
+  await form.getByLabel("Address").fill(slug);
+  await form.getByLabel("In one line").fill("A smith who became a captain.");
+  await form.getByLabel("The full account").fill(`Bren was born in @varrow and left it twice.`);
+  await form.getByLabel("Region").selectOption("silka");
+  await form.getByLabel("Status").selectOption("published");
+  await form.getByRole("button", { name: "Publish" }).click();
+  await expect(page).toHaveURL(/\/admin\/world\/[0-9A-Z]{26}\/edit\?saved=created$/);
+  await expect(page.getByRole("status")).toContainText("It's live in the World.");
+
+  // Readers find it in the World, with its own @mention working.
+  const reader = await browser.newPage();
+  await reader.goto("/world/characters");
+  await reader.getByRole("link", { name, exact: true }).click();
+  await expect(reader.getByRole("heading", { level: 1 })).toHaveText(name);
+  await expect(reader.locator("a.mention", { hasText: "Varrow" })).toHaveAttribute("href", "/world/locations/varrow");
+
+  // And a story written afterwards can point at the new character.
+  await page.goto("/admin/stories/new");
+  const story = await fillStory(page, { title: `The Smith's Oath ${unique()}`, body: `It was @${slug} who held the line.` });
+  await story.getByLabel("Status").selectOption("published");
+  await story.getByRole("button", { name: "Publish" }).click();
+  await expect(page).toHaveURL(/\/edit\?saved=created$/);
+  await page.getByRole("link", { name: "View on the site" }).click();
+  await expect(page.locator(".story-body a.mention", { hasText: name })).toHaveAttribute("href", `/world/characters/${slug}`);
+  await reader.close();
+});

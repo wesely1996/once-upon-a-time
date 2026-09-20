@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { deriveStoryStats } from "./derive";
 import { expandRegions } from "./query";
-import { mapsFileSchema, regionsFileSchema, storiesFileSchema, timelineFileSchema } from "./schema";
+import { mapsFileSchema, regionsFileSchema, storiesFileSchema, timelineFileSchema, worldFileSchema } from "./schema";
 
 export interface ContentIssue {
   level: "error" | "warning";
@@ -16,6 +16,10 @@ export interface RawContent {
   maps: unknown;
   /** Story bodies keyed by filename stem (the story id). */
   bodies: Map<string, string>;
+  /** The World: characters, locations and the rest. */
+  world?: unknown;
+  /** World entry bodies keyed by entry id. */
+  worldBodies?: Map<string, string>;
   /** Checks whether a /public-relative asset (e.g. "/covers/x.webp") exists. */
   assetExists: (publicPath: string) => boolean;
 }
@@ -44,6 +48,7 @@ export function validateContent(raw: RawContent): ContentIssue[] {
   const regions = parse(regionsFileSchema, raw.regions, "data/regions.json");
   const timeline = parse(timelineFileSchema, raw.timeline, "data/timeline.json");
   const maps = parse(mapsFileSchema, raw.maps, "data/maps.json");
+  const world = raw.world === undefined ? [] : parse(worldFileSchema, raw.world, "data/world.json");
 
   const regionIds = new Set(regions?.map((r) => r.id));
   const eras = new Map(timeline?.eras.map((e) => [e.id, e]));
@@ -163,6 +168,49 @@ export function validateContent(raw: RawContent): ContentIssue[] {
 
     for (const id of raw.bodies.keys()) {
       if (!storyIds.has(id)) warn(`content/stories/${id}.mdx`, "Body file has no matching story in data/stories.json");
+    }
+  }
+
+  if (world) {
+    findDuplicates(world.map((e) => e.id)).forEach((id) => error("data/world.json", `Duplicate entry id "${id}"`));
+    // Addresses must be unique across the World: an @mention names one entry.
+    findDuplicates(world.map((e) => e.slug)).forEach((slug) => error("data/world.json", `Duplicate entry address "${slug}"`));
+    const worldBodies = raw.worldBodies ?? new Map<string, string>();
+    const entryIds = new Set(world.map((e) => e.id));
+
+    for (const entry of world) {
+      const where = `${entry.kind} "${entry.slug}"`;
+      if (entry.regionId && regions && !regionIds.has(entry.regionId)) error(where, `Unknown region "${entry.regionId}"`);
+      if (entry.image && entry.image.src.startsWith("/") && !raw.assetExists(entry.image.src)) {
+        error(where, `Picture not found: public${entry.image.src}`);
+      }
+      if (!worldBodies.has(entry.id)) warn(where, `No account written yet (content/world/${entry.id}.mdx)`);
+      if (stories?.some((story) => story.slug === entry.slug)) {
+        warn(where, `A story uses the same address; @${entry.slug} will point at this entry`);
+      }
+    }
+
+    for (const id of worldBodies.keys()) {
+      if (!entryIds.has(id)) warn(`content/world/${id}.mdx`, "Body file has no matching entry in data/world.json");
+    }
+
+    // @mentions that point nowhere read as plain text, which is rarely what was meant.
+    const addresses = new Set([...world.map((e) => e.slug), ...(stories ?? []).map((story) => story.slug)]);
+    // Same rule as the renderer (lib/mdx/mentions.ts): an address at the start
+    // of a word, so an email address is not mistaken for a mention.
+    const mention = /(?<![\w@.])@([a-z0-9](?:[a-z0-9]|-(?=[a-z0-9]))*)/g;
+    const check = (where: string, body: string) => {
+      for (const match of body.matchAll(mention)) {
+        if (!addresses.has(match[1])) warn(where, `@${match[1]} doesn't point at anything`);
+      }
+    };
+    for (const story of stories ?? []) {
+      const body = raw.bodies.get(story.id);
+      if (body) check(`story "${story.slug}"`, body);
+    }
+    for (const entry of world) {
+      const body = worldBodies.get(entry.id);
+      if (body) check(`${entry.kind} "${entry.slug}"`, body);
     }
   }
 

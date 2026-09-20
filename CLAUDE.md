@@ -29,6 +29,8 @@ decisions: `docs/ARCHITECTURE.md`.
   `CONTENT_REDIS_TEST=1 node --env-file=.env.local node_modules/vitest/vitest.mjs run store.redis`
 
 ## Content model (files; the database mirrors it)
+- `data/world.json` + `content/world/<id>.mdx` — the World: characters and locations (`WORLD_KINDS`
+  in `lib/content/world.ts` adds more kinds). Same storage and rules as stories.
 - `data/stories.json` — story metadata array (one row per story, Sheets/DB-shaped). **Empty**: the
   library is written in the live database; these files are a backup/seed (`npm run content:export`).
 - `content/stories/<story-id>.mdx` — story body; filename is the ULID, never the slug
@@ -37,6 +39,8 @@ decisions: `docs/ARCHITECTURE.md`.
   Gods, War of the Eternals, Darkness, Magic (current); years counted from the Age of Darkness, "AR"),
   `data/maps.json` (author's map art in `public/maps/` + invisible clickable paths, image pixel coords)
 - Links between stories use `targetId` (ULID); backlinks are computed, never stored
+- `@address` in any body links to a world entry or story (`lib/mdx/mentions.ts` remark plugin,
+  index from `lib/content/mentions.ts`); unknown addresses stay plain text and `validate:content` warns
 - `wordCount` / `readingMinutes` are derived — recompute on every body change
 
 ## Architecture rules
@@ -91,8 +95,8 @@ decisions: `docs/ARCHITECTURE.md`.
   (`lib/content/backend.ts`) → `buildStory` + `checkStory` (`lib/content/write.ts`) → `updateTag`.
   New writer backends implement `StoryWriter` and reuse `buildStory`/`checkStory`.
 - Backends: `lib/content/backend.ts` picks fs or redis (CONTENT_BACKEND); both public reads and the desk
-  go through it. Production uses redis (`lib/content/adapters/kv`): stories, bodies and the last 20
-  versions per story in Upstash; saves are one Lua script guarded by a version number (retried on a race);
+  go through it. Production uses redis (`lib/content/adapters/kv`, one generic document store per kind:
+  `content:` stories, `world:` entries): index, bodies and the last 20 versions per document in Upstash; saves are one Lua script guarded by a version number (retried on a race);
   an empty database fills itself from the files; without Upstash (local, e2e) an in-memory store stands in,
   never on Vercel. Covers: Vercel Blob (`adapters/blob`) or public/covers locally. Nations, eras and maps
   always come from `data/`. `getStoryHistory()` + `restoreStoryVersion` restore a version (status kept).

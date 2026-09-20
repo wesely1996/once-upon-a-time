@@ -1,13 +1,15 @@
 import { readFile } from "node:fs/promises";
 import type { z } from "zod";
-import type { Repositories, StoryRepository, WorldRepository } from "../../repository";
+import type { Repositories, StoryRepository, WorldEntryRepository, WorldRepository } from "../../repository";
 import { applyStoryQuery } from "../../query";
+import type { WorldEntry } from "../../types";
 import {
   mapsFileSchema,
   regionsFileSchema,
   storiesFileSchema,
   storyIdSchema,
   timelineFileSchema,
+  worldFileSchema,
 } from "../../schema";
 import { contentPaths, type ContentPaths } from "./paths";
 
@@ -67,5 +69,49 @@ export function createFsRepositories(paths: ContentPaths = contentPaths): Reposi
       }
     },
   };
-  return { stories, world };
+  return { stories, entries: createFsWorldEntries(paths), world };
+}
+
+export function readWorldFile(paths: ContentPaths) {
+  return readJson(paths.world, worldFileSchema).catch((error: NodeJS.ErrnoException) => {
+    // The World may not have been written to yet.
+    if (error.code === "ENOENT") return [] as WorldEntry[];
+    throw error;
+  });
+}
+
+/** Every world entry and its body, as stored in the files (the database's starting content). */
+export async function readFsWorld(paths: ContentPaths = contentPaths) {
+  const entries = await readWorldFile(paths);
+  const bodies: Record<string, string> = {};
+  for (const entry of entries) {
+    if (!storyIdSchema.safeParse(entry.id).success) throw new Error(`Invalid world entry id ${entry.id}`);
+    bodies[entry.id] = await readFile(paths.worldBody(entry.id), "utf8");
+  }
+  return { entries, bodies };
+}
+
+export function createFsWorldEntries(paths: ContentPaths = contentPaths): WorldEntryRepository {
+  const read = () => readWorldFile(paths);
+  return {
+    async list(query) {
+      const status = query?.status ?? "published";
+      return (await read())
+        .filter((entry) => (status === "any" ? true : entry.status === status))
+        .filter((entry) => (query?.kind ? entry.kind === query.kind : true))
+        .filter((entry) => (query?.regionId ? entry.regionId === query.regionId : true))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    },
+    getById: async (id) => (await read()).find((e) => e.id === id) ?? null,
+    getBySlug: async (slug) => (await read()).find((e) => e.slug === slug) ?? null,
+    async getBody(id) {
+      if (!storyIdSchema.safeParse(id).success) return null;
+      try {
+        return await readFile(paths.worldBody(id), "utf8");
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+        throw error;
+      }
+    },
+  };
 }

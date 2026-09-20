@@ -10,6 +10,9 @@ export function createContentPaths(root: string) {
     maps: path.join(root, "data", "maps.json"),
     storiesDir: path.join(root, "content", "stories"),
     storyBody: (id: string) => path.join(root, "content", "stories", `${id}.mdx`),
+    world: path.join(root, "data", "world.json"),
+    worldDir: path.join(root, "content", "world"),
+    worldBody: (id: string) => path.join(root, "content", "world", `${id}.mdx`),
     coversDir: path.join(root, "public", "covers"),
   };
 }

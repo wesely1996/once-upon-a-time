@@ -22,10 +22,11 @@ publishes new stories from a web form. Nobody edits files or databases by hand.
 - **Reading settings**: Paper, Sepia and Night themes (or follow the device), four typefaces,
   six sizes, line spacing, margins and alignment. Saved on the device and applied
   before the page paints, so there's no flash.
-- **Free and premium stories**: premium tales show a teaser to everyone; members and writers
-  read on. The page stays fast and static, and the rest of the text is only fetched once the
-  reader's access is confirmed, so it never reaches anyone else. Set `DEMO_MEMBERSHIP=1` to add a
-  "Try a membership" guest account for trying this before payments exist.
+- **Three levels of access**: free for everyone; **members**, free but only with an account; and
+  **premium** for subscribers. Restricted tales show a teaser to everyone else. The page stays fast and
+  static, and the rest of the text is only fetched once the reader's access is confirmed, so it never
+  reaches anyone else. Set `DEMO_MEMBERSHIP=1` to add a "Try a membership" account for trying premium
+  before payments exist.
 - **Content validation**: one command checks that every reference between stories,
   regions and eras is intact.
 

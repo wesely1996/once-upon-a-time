@@ -8,7 +8,8 @@ import type { Viewer } from "@/lib/users/types";
 export function canReadFull(story: Story, viewer: Viewer): boolean {
   if (story.access === "free") return true;
   if (viewer.kind === "anonymous") return false;
-  return viewer.entitlements.has("read:premium");
+  // "members": any account will do. "premium": a membership (or a writer's account).
+  return story.access === "members" || viewer.entitlements.has("read:premium");
 }
 
 /**

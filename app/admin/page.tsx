@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NotAWriter } from "@/components/admin/not-a-writer";
 import { StatusLabel } from "@/components/admin/status-label";
+import { AccessBadge } from "@/components/reader/access-badge";
 import { canEditStory } from "@/lib/auth/policy";
 import { getViewer, getWriterOrRedirect } from "@/lib/auth/viewer";
 import { getDeskContent } from "@/lib/content/backend";
@@ -66,7 +67,7 @@ export default async function AdminHome() {
                       <Link href={`/admin/stories/${story.id}/edit`} className="font-display text-lg hover:text-accent">
                         {story.title}
                       </Link>
-                      {story.access === "premium" && <span className="ml-2 text-sm text-accent">Premium</span>}
+                      <AccessBadge access={story.access} className="ml-2 text-sm" />
                     </td>
                     <td className="py-3 pr-4">
                       <StatusLabel status={story.status} />

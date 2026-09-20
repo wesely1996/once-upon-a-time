@@ -31,6 +31,7 @@ export default async function PreviewStoryPage({ params }: PageProps<"/admin/sto
   const notice = (
     <p role="status" className="border-l-4 border-accent bg-surface px-4 py-3 text-base">
       {story.status === "published" ? "Preview of a published story." : `Preview of a ${story.status} story. Readers can't see it.`}{" "}
+      {story.access === "members" && "Signed-in readers will see the full text; visitors see the first paragraphs. "}
       {story.access === "premium" && "Members will see the full text; others see the first paragraphs. "}
       <Link href={`/admin/stories/${story.id}/edit`} className="text-accent underline underline-offset-4">
         Back to editing

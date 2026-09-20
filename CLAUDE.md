@@ -48,8 +48,9 @@ decisions: `docs/ARCHITECTURE.md`.
   `fs` locally, `github` (single atomic commit via GitHub API) in production.
 - Server Components by default; `"use client"` only for real interactivity.
 - Every Server Action re-checks auth (`requireWriter()`); layouts are not a security boundary.
-- Premium gating is decided only in `lib/auth/policy.ts` (`canReadFull`), on the server.
-  Premium body text must never be sent to a viewer who can't read it.
+- Access levels: `free` (anyone), `members` (any signed-in account), `premium` (read:premium).
+  Decided only in `lib/auth/policy.ts` (`canReadFull`), on the server; gated body text must never be
+  sent to a viewer who can't read it.
 - Story bodies render server-side via `lib/mdx/render.tsx` (`@mdx-js/mdx` evaluate, GFM, smartypants).
   MDX components live in `lib/mdx/components.tsx`.
 - `/stories/[slug]` prerenders every published slug and sets `instant = false` so unknown
@@ -62,9 +63,9 @@ decisions: `docs/ARCHITECTURE.md`.
   No auth framework. GitHub OAuth for writers via arctic (`app/auth/github/*`).
 - `getViewer()` (`lib/auth/viewer.ts`) reads cookies: only call it inside <Suspense>, a route handler,
   a Server Action, or a route with `instant = false` (the admin routes).
-- Premium stories: the page (and the teaser) is static; `PremiumRemainder`
-  (`components/reader/premium-remainder.tsx`) streams inside <Suspense>, checks `canReadFull` and only then
-  fetches the rest of the text. Free stories have no per-reader part.
+- Members'/premium stories: the page (and the teaser) is static; `GatedRemainder`
+  (`components/reader/gated-remainder.tsx`) streams inside <Suspense>, checks `canReadFull` and only then
+  fetches the rest of the text; `AccessGate` explains what's missing. Free stories have no per-reader part.
 - `DEMO_MEMBERSHIP=1` adds "Try a membership" (a guest account with a simulated active membership).
   Off by default; turning it on in production gives anyone premium access.
 - Roles are worked out on every request (`effectiveRole`, `lib/auth/roles.ts`), never trusted from the cookie:

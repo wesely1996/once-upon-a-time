@@ -16,7 +16,7 @@
       "dwarves",
       "oaths"
     ],
-    "access": "free",
+    "access": "members",
     "status": "published",
     "authorId": "github:26310042",
     "authorName": "Nikola",
@@ -24,7 +24,8 @@
     "createdAt": "2026-09-18T19:00:00.000Z",
     "updatedAt": "2026-09-18T19:00:00.000Z",
     "wordCount": 317,
-    "readingMinutes": 2
+    "readingMinutes": 2,
+    "teaserParagraphs": 2
   },
   {
     "id": "01M2TZKSEC50JJ5MAH78S5RB7C",

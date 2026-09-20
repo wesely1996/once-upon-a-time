@@ -122,7 +122,7 @@ export function buildStory({
     links: draft.links,
     tags: draft.tags?.length ? draft.tags : undefined,
     access: draft.access,
-    teaserParagraphs: draft.access === "premium" ? draft.teaserParagraphs : undefined,
+    teaserParagraphs: draft.access === "free" ? undefined : draft.teaserParagraphs,
     status: draft.status,
     authorId: draft.author?.id ?? existing?.authorId,
     authorName: draft.author?.name || existing?.authorName,

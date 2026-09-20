@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PremiumBadge } from "@/components/reader/premium-badge";
+import { AccessBadge } from "@/components/reader/access-badge";
 import { getRegions, getTimeline, listStories } from "@/lib/content";
 import { splitYear } from "@/lib/content/format";
 import { formatEraSpan, groupStoriesByEra } from "@/lib/content/stats";
@@ -66,7 +66,7 @@ export default async function TimelinePage() {
                             {region.name}
                           </Link>
                         )}
-                        {story.access === "premium" && <PremiumBadge className="ml-3" />}
+                        <AccessBadge access={story.access} className="ml-3" />
                       </p>
                       {story.subtitle && <p className="mt-2 max-w-prose leading-relaxed">{story.subtitle}</p>}
                     </li>

@@ -85,7 +85,7 @@ test("an approved writer publishes under their own name", async () => {
   const form = storyForm(applicant);
   await form.getByLabel("Title", { exact: true }).fill(title);
   await form.getByLabel("Story", { exact: true }).fill("The ferryman of the Ashen Reach never took coin twice from the same traveller.");
-  await form.getByLabel("Era").selectOption("age-of-crowns");
+  await form.getByLabel("Era").selectOption("age-of-magic");
   await form.getByLabel(/^Year/).fill("1246");
   await form.getByLabel("Region").selectOption("silka");
   await expect(form.getByLabel("Written by")).toHaveCount(0);

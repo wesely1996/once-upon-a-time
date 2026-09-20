@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { CoverStore } from "../../repository";
 import { CoversUnavailableError, StoryConflictError, StoryValidationError, type StoryDraft } from "../../write";
+import { fixtureContentPaths } from "../../test-fixtures";
 import { createFsWorld, readFsContent } from "../fs";
-import { contentPaths } from "../fs/paths";
 import { createKvContent } from "./index";
 import { createMemoryContentStore, HISTORY_LIMIT, type ContentStore } from "./store";
 
@@ -12,7 +12,7 @@ const LAMP_ID = "01M2TZKSEC50JJ5MAH78S5RB7C";
 const draft: StoryDraft = {
   slug: "the-salt-oath",
   title: "The Salt Oath",
-  timeline: { eraId: "age-of-crowns", year: 1250 },
+  timeline: { eraId: "age-of-magic", year: 1250 },
   regionId: "silka",
   links: [{ targetId: LAMP_ID, kind: "prequel" }],
   access: "free",
@@ -20,11 +20,13 @@ const draft: StoryDraft = {
 };
 
 /** A database backend over an in-memory store, seeded from the repository's real content. */
+const paths = fixtureContentPaths();
+
 function setup({ store = createMemoryContentStore(), covers = null as CoverStore | null } = {}) {
   let now = Date.parse("2026-09-19T12:00:00.000Z");
-  const seed = vi.fn(() => readFsContent(contentPaths));
+  const seed = vi.fn(() => readFsContent(paths));
   const content = createKvContent(store, {
-    world: createFsWorld(contentPaths),
+    world: createFsWorld(paths),
     seed,
     covers,
     clock: () => new Date((now += 60_000)),
@@ -34,7 +36,7 @@ function setup({ store = createMemoryContentStore(), covers = null as CoverStore
 
 describe("stories in the database", () => {
   it("fills an empty database from the story files on first read, once", async () => {
-    const files = await readFsContent(contentPaths);
+    const files = await readFsContent(paths);
     const { stories, seed, store } = setup();
 
     expect(await stories.list({ status: "any" })).toHaveLength(files.stories.length);

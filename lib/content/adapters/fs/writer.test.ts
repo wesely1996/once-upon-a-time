@@ -1,7 +1,8 @@
-import { cp, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { copyFixtureContent } from "../../test-fixtures";
 import { StoryConflictError, StoryNotFoundError, StoryValidationError, type StoryDraft } from "../../write";
 import { createFsRepositories } from "./index";
 import { createContentPaths, type ContentPaths } from "./paths";
@@ -14,7 +15,7 @@ const LAMP_ID = "01M2TZKSEC50JJ5MAH78S5RB7C";
 const draft: StoryDraft = {
   slug: "the-salt-oath",
   title: "The Salt Oath",
-  timeline: { eraId: "age-of-crowns", year: 1250 },
+  timeline: { eraId: "age-of-magic", year: 1250 },
   regionId: "silka",
   links: [{ targetId: LAMP_ID, kind: "prequel" }],
   access: "free",
@@ -27,8 +28,7 @@ const readIndex = async () => JSON.parse(await readFile(paths.stories, "utf8")) 
 
 beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), "vermunt-"));
-  await cp(path.join(process.cwd(), "data"), path.join(root, "data"), { recursive: true });
-  await cp(path.join(process.cwd(), "content"), path.join(root, "content"), { recursive: true });
+  await copyFixtureContent(root);
   paths = createContentPaths(root);
 });
 

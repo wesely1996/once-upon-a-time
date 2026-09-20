@@ -10,9 +10,15 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/*": ["./data/**/*", "./content/**/*"],
   },
-  // Cover images uploaded from the writer's desk live in Vercel Blob.
+  // Uploads (covers, portraits) live in Vercel Blob; a portrait may also be the
+  // picture the person already has at Google or GitHub.
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/covers/**" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/covers/**" },
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/portraits/**" },
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
+      { protocol: "https", hostname: "avatars.githubusercontent.com" },
+    ],
   },
 };
 

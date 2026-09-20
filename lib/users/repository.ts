@@ -8,6 +8,7 @@ const keys = {
   /** Ids of accounts with a writer request, so the admin can list them. */
   writerAccounts: "writer-accounts",
   writerInvite: "writer-invite",
+  alias: (alias: string) => `alias:${alias}`,
   readerSettings: (userId: string) => `reader-settings:${userId}`,
 };
 
@@ -22,6 +23,19 @@ export function createRedisUserRepository(redis: Redis): UserRepository {
       if (user.writer) await redis.sadd(keys.writerAccounts, user.id);
       else await redis.srem(keys.writerAccounts, user.id);
       return user;
+    },
+    async getByAlias(alias) {
+      const id = await redis.get<unknown>(keys.alias(alias));
+      return typeof id === "string" ? ((await redis.get<User>(keys.user(id))) ?? null) : null;
+    },
+    async claimAlias(alias, userId) {
+      // Stored as JSON text, like every other value the client reads back as a string.
+      const taken = await redis.set(keys.alias(alias), JSON.stringify(userId), { nx: true });
+      if (taken === "OK") return true;
+      return (await redis.get<unknown>(keys.alias(alias))) === userId;
+    },
+    async releaseAlias(alias) {
+      await redis.del(keys.alias(alias));
     },
     async getWriterInvite() {
       const token = await redis.get<unknown>(keys.writerInvite);
@@ -65,6 +79,20 @@ export function createMemoryUserRepository(
     async listWriterAccounts() {
       return [...store.users.values()].filter((u) => u.writer);
     },
+    async getByAlias(alias) {
+      const id = store.aliases?.get(alias);
+      return id ? (store.users.get(id) ?? null) : null;
+    },
+    async claimAlias(alias, userId) {
+      store.aliases ??= new Map();
+      const holder = store.aliases.get(alias);
+      if (holder && holder !== userId) return false;
+      store.aliases.set(alias, userId);
+      return true;
+    },
+    async releaseAlias(alias) {
+      store.aliases?.delete(alias);
+    },
     async getWriterInvite() {
       return store.invite ?? null;
     },
@@ -80,7 +108,7 @@ export function createMemoryUserRepository(
   };
 }
 
-type MemoryStore = { users: Map<string, User>; settings: Map<string, ReaderSettings>; invite?: string };
+type MemoryStore = { users: Map<string, User>; settings: Map<string, ReaderSettings>; invite?: string; aliases?: Map<string, string> };
 
 function memoryStore() {
   const g = globalThis as typeof globalThis & { __vermuntUsers?: MemoryStore };

@@ -44,6 +44,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
               )}
             </Link>
           )}
+          <Link href="/settings/profile" className="text-muted hover:text-accent">
+            Your profile
+          </Link>
           <Link href="/admin/stories/new" className="rounded-md bg-accent px-4 py-2 font-medium text-bg hover:opacity-90">
             New story
           </Link>

@@ -5,6 +5,7 @@ import { GatedRemainder, GatedRemainderPending } from "@/components/reader/gated
 import { StoryBody } from "@/components/reader/story-body";
 import { StoryView } from "@/components/reader/story-view";
 import { getRegions, getStoryBody, getStoryBySlug, getTimeline, listStories } from "@/lib/content";
+import { getProfile } from "@/lib/users/public";
 import { DEFAULT_TEASER_PARAGRAPHS, splitStory } from "@/lib/content/teaser";
 
 // Every published slug is prerendered below, and content changes redeploy, so
@@ -35,16 +36,17 @@ export default async function StoryPage({ params }: PageProps<"/stories/[slug]">
   const story = await getPublishedStory((await params).slug);
   if (!story) notFound();
 
-  const [body, published, regions, timeline] = await Promise.all([
+  const [body, published, regions, timeline, author] = await Promise.all([
     getStoryBody(story.id),
     listStories(),
     getRegions(),
     getTimeline(),
+    story.authorId ? getProfile(story.authorId) : null,
   ]);
   if (body === null) throw new Error(`Story ${story.id} has no body file`);
 
   return (
-    <StoryView story={story} published={published} regions={regions} timeline={timeline}>
+    <StoryView story={story} author={author} published={published} regions={regions} timeline={timeline}>
       {story.access === "free" ? (
         <StoryBody source={body} />
       ) : (

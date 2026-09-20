@@ -31,6 +31,22 @@ export interface Subscription {
   currentPeriodEnd: string;
 }
 
+/**
+ * The public face of an account: its alias (a unique handle, the address of its
+ * profile page), the name shown on it, and what the person wants to say about
+ * themselves. Writers use it for their byline; readers may have one later.
+ */
+export interface Profile {
+  /** Unique, lower case, url-safe: the profile lives at /profiles/<alias>. */
+  alias: string;
+  /** The name shown instead of the one the sign-in provider gave. */
+  displayName: string;
+  bio?: string;
+  /** Uploaded portrait; the provider's picture is used when there is none. */
+  image?: string;
+  updatedAt: string;
+}
+
 export interface User {
   id: string;
   email: string;
@@ -43,6 +59,8 @@ export interface User {
   login?: string;
   /** Present once the account has asked to write. */
   writer?: WriterAccess;
+  /** Set by the account holder themselves (see lib/users/profiles.ts). */
+  profile?: Profile;
   /** Phase 5+: written by the payment webhook. */
   subscription?: Subscription | null;
   createdAt: string;
@@ -64,6 +82,11 @@ export interface UserRepository {
   /** The secret in the admin's invite link for new writers; null until one is made. */
   getWriterInvite(): Promise<string | null>;
   setWriterInvite(token: string): Promise<void>;
+  /** The account holding this alias, if any (aliases are unique, lower case). */
+  getByAlias(alias: string): Promise<User | null>;
+  /** Takes the alias for this account; false when another account already holds it. */
+  claimAlias(alias: string, userId: string): Promise<boolean>;
+  releaseAlias(alias: string): Promise<void>;
   getReaderSettings(userId: string): Promise<ReaderSettings | null>;
   saveReaderSettings(userId: string, settings: ReaderSettings): Promise<void>;
 }

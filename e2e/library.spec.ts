@@ -1,4 +1,17 @@
 import { expect, test } from "@playwright/test";
+import { emptyEra, eraName, fixtureStory, fixtureTitlesInEra, publishedFixtureCount, yearSuffix } from "./timeline";
+
+// Everything era/year/suffix-shaped is derived from the timeline + fixtures (one source of truth).
+const lamp = fixtureStory("the-last-lamp-of-varrow");
+const oath = fixtureStory("oath-beneath-the-ironmarch");
+const ash = fixtureStory("what-the-ash-remembers");
+const lampEra = lamp.timeline.eraId;
+const lampEraName = eraName(lampEra);
+const titlesInLampEra = fixtureTitlesInEra(lampEra);
+// A year window that brackets the Lamp but not the earlier (Oath) or later (Ash) tale.
+const yearFrom = Math.floor((oath.timeline.year + lamp.timeline.year) / 2);
+const yearTo = Math.floor((lamp.timeline.year + ash.timeline.year) / 2);
+const eraLinkName = new RegExp(`^${lampEraName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
 
 test.describe("library", () => {
   test("lists every published story in world order", async ({ page }) => {
@@ -25,24 +38,24 @@ test.describe("library", () => {
 
   test("era filter toggles on and off", async ({ page }) => {
     await page.goto("/stories");
-    await page.getByRole("link", { name: /^The Age of Magic/ }).first().click();
-    await expect(page).toHaveURL(/era=age-of-magic/);
-    await expect(page.locator("ol article h2")).toHaveCount(2);
-    await page.getByRole("link", { name: /^The Age of Magic/ }).first().click();
+    await page.getByRole("link", { name: eraLinkName }).first().click();
+    await expect(page).toHaveURL(new RegExp(`era=${lampEra}`));
+    await expect(page.locator("ol article h2")).toHaveCount(titlesInLampEra.length);
+    await page.getByRole("link", { name: eraLinkName }).first().click();
     await expect(page).toHaveURL(/\/stories$/);
-    await expect(page.locator("ol article h2")).toHaveCount(3);
+    await expect(page.locator("ol article h2")).toHaveCount(publishedFixtureCount);
   });
 
   test("year range form narrows results and keeps other filters", async ({ page }) => {
     await page.goto("/stories?sort=title");
     await page.getByText("Years", { exact: true }).click();
-    await page.getByRole("spinbutton", { name: "From" }).fill("1000");
-    await page.getByRole("spinbutton", { name: "To" }).fill("1249");
+    await page.getByRole("spinbutton", { name: "From" }).fill(String(yearFrom));
+    await page.getByRole("spinbutton", { name: "To" }).fill(String(yearTo));
     await page.getByRole("button", { name: "Apply years" }).click();
-    await expect(page).toHaveURL(/from=1000/);
+    await expect(page).toHaveURL(new RegExp(`from=${yearFrom}`));
     await expect(page).toHaveURL(/sort=title/);
-    await expect(page.locator("ol article h2")).toHaveText(["The Last Lamp of Varrow"]);
-    await expect(page.getByText("between 1000 AR and 1249 AR")).toBeVisible();
+    await expect(page.locator("ol article h2")).toHaveText([lamp.title]);
+    await expect(page.getByText(`between ${yearFrom} ${yearSuffix} and ${yearTo} ${yearSuffix}`)).toBeVisible();
   });
 
   test("shows a way out when nothing matches", async ({ page }) => {
@@ -78,8 +91,7 @@ test.describe("map and timeline", () => {
 
   test("timeline groups stories under their era", async ({ page }) => {
     await page.goto("/timeline");
-    const crowns = page.locator("section#age-of-magic");
-    await expect(crowns.locator("h3")).toHaveText(["The Last Lamp of Varrow", "What the Ash Remembers"]);
-    await expect(page.locator("section#age-of-chaos")).toContainText("No tales from this age yet.");
+    await expect(page.locator(`section#${lampEra}`).locator("h3")).toHaveText(titlesInLampEra);
+    await expect(page.locator(`section#${emptyEra.id}`)).toContainText("No tales from this age yet.");
   });
 });

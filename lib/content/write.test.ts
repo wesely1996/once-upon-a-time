@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeStory, testId, testRegions, testTimeline } from "./test-fixtures";
+import { currentEra, finiteEra, makeStory, testId, testRegions, testTimeline, yearIn, yearOutside } from "./test-fixtures";
 import { buildStory, checkStory, deriveExcerpt, slugify, type StoryDraft } from "./write";
 
 const draft: StoryDraft = {
@@ -7,7 +7,7 @@ const draft: StoryDraft = {
   title: "  The Salt Oath ",
   subtitle: "",
   excerpt: "",
-  timeline: { eraId: "age-of-crowns", year: 1250, label: " " },
+  timeline: { eraId: currentEra.id, year: yearIn(currentEra), label: " " },
   regionId: "varrow",
   links: [],
   tags: [],
@@ -62,7 +62,7 @@ describe("buildStory", () => {
     expect(story).not.toHaveProperty("subtitle");
     expect(story).not.toHaveProperty("publishedAt");
     expect(story).not.toHaveProperty("teaserParagraphs");
-    expect(story.timeline).toEqual({ eraId: "age-of-crowns", year: 1250 });
+    expect(story.timeline).toEqual({ eraId: currentEra.id, year: yearIn(currentEra) });
   });
 
   it("stamps publishedAt the first time a story is published, and keeps it after", () => {
@@ -104,7 +104,7 @@ describe("checkStory", () => {
     expect(fields({ slug: "taken" })).toEqual(["slug"]);
     expect(fields({ regionId: "atlantis" })).toEqual(["regionId"]);
     expect(fields({ timeline: { eraId: "no-era", year: 5 } })).toEqual(["timeline.eraId"]);
-    expect(fields({ timeline: { eraId: "the-sundering", year: 500 } })).toEqual(["timeline.year"]);
+    expect(fields({ timeline: { eraId: finiteEra.id, year: yearOutside(finiteEra) } })).toEqual(["timeline.year"]);
   });
 
   it("flags bad links", () => {

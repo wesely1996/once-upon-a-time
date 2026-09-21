@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { fixtureStory, yearSuffix } from "./timeline";
 
 const STORAGE_KEY = "vermunt:reader-settings";
+// The "Earlier" nav on The Last Lamp points at the Oath (the previous tale in world order).
+const earlierYear = fixtureStory("oath-beneath-the-ironmarch").timeline.year;
 
 test.describe("story page", () => {
   test("renders a free story in full with links and chronology", async ({ page }) => {
@@ -10,7 +13,7 @@ test.describe("story page", () => {
     const connected = page.locator("section[aria-labelledby='connected-tales']");
     await expect(connected).toContainText("Continues in");
     await expect(connected).toContainText("What the Ash Remembers");
-    await expect(page.getByRole("link", { name: /Earlier, 412 AR/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: `Earlier, ${earlierYear} ${yearSuffix}`, exact: false })).toBeVisible();
   });
 
   test("premium text never reaches anonymous readers", async ({ page, request }) => {

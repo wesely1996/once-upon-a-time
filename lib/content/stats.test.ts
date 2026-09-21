@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { countStoriesByEra, countStoriesByRegion, formatEraSpan, groupStoriesByEra } from "./stats";
-import { makeStory, testRegions, testTimeline } from "./test-fixtures";
+import { currentEra, finiteEra, makeStory, testRegions, testTimeline, yearIn } from "./test-fixtures";
 
+const suffix = testTimeline.yearSuffix ?? "";
+const currentYear = yearIn(currentEra);
 const stories = [
-  makeStory({ title: "Late", regionId: "varrow", timeline: { eraId: "age-of-crowns", year: 1300 } }),
-  makeStory({ title: "Old town", regionId: "old-varrow", timeline: { eraId: "age-of-crowns", year: 1200 } }),
-  makeStory({ title: "Oath", regionId: "ironmarch", timeline: { eraId: "the-sundering", year: 41 } }),
+  makeStory({ title: "Late", regionId: "varrow", timeline: { eraId: currentEra.id, year: currentYear + 1 } }),
+  makeStory({ title: "Old town", regionId: "old-varrow", timeline: { eraId: currentEra.id, year: currentYear } }),
+  makeStory({ title: "Oath", regionId: "ironmarch", timeline: { eraId: finiteEra.id, year: yearIn(finiteEra) } }),
 ];
 
 describe("countStoriesByRegion", () => {
@@ -20,24 +22,26 @@ describe("countStoriesByRegion", () => {
 });
 
 describe("era helpers", () => {
-  it("counts per era", () => {
-    expect(countStoriesByEra(stories, testTimeline)).toEqual({ "the-sundering": 1, "age-of-crowns": 2 });
+  // Expected counts/groups derived from the real eras: the finite era holds Oath, the current era the rest.
+  const titlesByEra = (id: string) =>
+    id === finiteEra.id ? ["Oath"] : id === currentEra.id ? ["Old town", "Late"] : [];
+
+  it("counts per era (every era, zero included)", () => {
+    const expected = Object.fromEntries(testTimeline.eras.map((e) => [e.id, titlesByEra(e.id).length]));
+    expect(countStoriesByEra(stories, testTimeline)).toEqual(expected);
   });
 
   it("groups stories by era in order, chronologically within each", () => {
     const groups = groupStoriesByEra(stories, testTimeline);
-    expect(groups.map((g) => [g.era.id, g.stories.map((s) => s.title)])).toEqual([
-      ["the-sundering", ["Oath"]],
-      ["age-of-crowns", ["Old town", "Late"]],
-    ]);
+    const expected = [...testTimeline.eras].sort((a, b) => a.order - b.order).map((e) => [e.id, titlesByEra(e.id)]);
+    expect(groups.map((g) => [g.era.id, g.stories.map((s) => s.title)])).toEqual(expected);
   });
 
   it("formats era spans, including open-ended and pre-calendar eras", () => {
-    const [sundering, crowns] = testTimeline.eras;
-    expect(formatEraSpan(sundering, testTimeline)).toBe("0 AS to 112 AS");
-    expect(formatEraSpan(crowns, testTimeline)).toBe("113 AS onwards");
-    expect(formatEraSpan({ ...sundering, startYear: -4000, endYear: -1 }, testTimeline)).toBe(
-      "4000 before AS to 1 before AS",
-    );
+    // Controlled spans exercise each branch; only the suffix comes from the real timeline.
+    const era = (startYear: number, endYear: number | null) => ({ id: "x", name: "X", startYear, endYear, order: 1 });
+    expect(formatEraSpan(era(0, 112), testTimeline)).toBe(`0 ${suffix} to 112 ${suffix}`);
+    expect(formatEraSpan(era(113, null), testTimeline)).toBe(`113 ${suffix} onwards`);
+    expect(formatEraSpan(era(-4000, -1), testTimeline)).toBe(`4000 before ${suffix} to 1 before ${suffix}`);
   });
 });

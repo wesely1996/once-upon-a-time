@@ -15,7 +15,7 @@ function form(overrides: Record<string, string | File> = {}) {
     status: "draft",
     access: "free",
     teaserParagraphs: "",
-    eraId: "age-of-crowns",
+    eraId: "some-era",
     year: "1250",
     order: "",
     label: "",
@@ -42,7 +42,7 @@ describe("parseStoryForm", () => {
       draft: {
         title: "The Salt Oath",
         slug: "the-salt-oath",
-        timeline: { eraId: "age-of-crowns", year: 1250 },
+        timeline: { eraId: "some-era", year: 1250 },
         links: [{ targetId: LAMP_ID, kind: "prequel" }],
         tags: ["ilse-marrow", "fog"],
       },

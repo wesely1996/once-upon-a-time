@@ -1,4 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { currentEra, eraForYear, eraSpan, fixtureStory, yearIn } from "./timeline";
+
+// One year before the fixture "The Last Lamp of Varrow", in whatever era owns it.
+const beforeLampYear = fixtureStory("the-last-lamp-of-varrow").timeline.year - 1;
 
 test.describe.configure({ mode: "serial" });
 
@@ -10,7 +14,10 @@ async function signInAsWriter(page: Page, next = "/admin") {
   await expect(page).toHaveURL(new RegExp(`${next.replace(/[/?]/g, "\\$&")}$`));
 }
 
-async function fillStory(page: Page, { title, year = "1246", eraId = "age-of-magic", body }: { title: string; year?: string; eraId?: string; body?: string }) {
+async function fillStory(
+  page: Page,
+  { title, year = String(yearIn(currentEra)), eraId = currentEra.id, body }: { title: string; year?: string; eraId?: string; body?: string },
+) {
   const form = page.getByRole("main").locator("form").filter({ visible: true });
   await form.getByLabel("Title", { exact: true }).fill(title);
   await form.getByLabel("Story", { exact: true }).fill(
@@ -25,17 +32,20 @@ async function fillStory(page: Page, { title, year = "1246", eraId = "age-of-mag
 test("a writer publishes a story, and readers see it at once", async ({ page, browser }) => {
   await signInAsWriter(page, "/admin/stories/new");
   const title = `The Salt Oath ${unique()}`;
-  const form = await fillStory(page, { title, eraId: "age-of-darkness", year: "1300" });
+  // The new tale sits just before the fixture "The Last Lamp of Varrow", in whatever
+  // era owns that year — so the chronological order below holds on any timeline.
+  const era = eraForYear(beforeLampYear);
+  const form = await fillStory(page, { title, eraId: era.id, year: String(era.startYear - 1) });
 
   // A year outside its era is refused, and nothing typed is lost.
   await form.getByRole("button", { name: "Save draft" }).click();
-  await expect(form.getByText("The Age of Darkness runs from 0 AR to 869 AR")).toBeVisible();
-  await expect(form.getByLabel("Era")).toHaveValue("age-of-darkness");
+  await expect(form.getByText(`${era.name} runs from ${eraSpan(era)}`)).toBeVisible();
+  await expect(form.getByLabel("Era")).toHaveValue(era.id);
   await expect(form.getByLabel("Region")).toHaveValue("silka");
   await expect(form.getByLabel("Story", { exact: true })).toHaveValue(/jar of salt/);
 
-  await form.getByLabel("Era").selectOption("age-of-magic");
-  await form.getByLabel(/^Year/).fill("1246");
+  await form.getByLabel("Era").selectOption(era.id);
+  await form.getByLabel(/^Year/).fill(String(beforeLampYear));
   await form.getByLabel("Status").selectOption("published");
   await form.getByLabel("Link another story").selectOption({ label: "The Last Lamp of Varrow" });
   await form.getByLabel("Connection").selectOption("sequel");
@@ -49,7 +59,10 @@ test("a writer publishes a story, and readers see it at once", async ({ page, br
   const reader = await browser.newPage();
   await reader.goto("/stories");
   const titles = await reader.locator("ol article h2").allTextContents();
-  expect(titles.indexOf(title)).toBe(titles.indexOf("The Last Lamp of Varrow") - 1);
+  // The new tale is older than The Last Lamp (its sequel), so it sorts before it in world order.
+  // (Not exact adjacency: other specs publish in parallel into the shared store.)
+  expect(titles).toContain(title);
+  expect(titles.indexOf(title)).toBeLessThan(titles.indexOf("The Last Lamp of Varrow"));
   await reader.getByRole("link", { name: "The Last Lamp of Varrow" }).first().click();
   await expect(reader.locator("section[aria-labelledby='connected-tales']")).toContainText(title);
   await reader.close();

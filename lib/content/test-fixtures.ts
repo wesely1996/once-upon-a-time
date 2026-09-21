@@ -1,7 +1,34 @@
+import { readFileSync } from "node:fs";
 import { cp, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { createContentPaths, type ContentPaths } from "./adapters/fs/paths";
+import { timelineFileSchema } from "./schema";
 import type { Region, Story, Timeline } from "./types";
+
+/**
+ * The one source of truth for the world's eras: the real data/timeline.json.
+ * Tests derive era ids and years from it (currentEra / finiteEra / yearIn) so a
+ * timeline edit never needs a test edit.
+ */
+export const testTimeline: Timeline = timelineFileSchema.parse(
+  JSON.parse(readFileSync(path.join(process.cwd(), "data", "timeline.json"), "utf8")),
+);
+
+const orderedEras = [...testTimeline.eras].sort((a, b) => a.order - b.order);
+
+/** The current era (open-ended if there is one, else the last). New stories go here. */
+export const currentEra = orderedEras.find((e) => e.endYear === null) ?? orderedEras[orderedEras.length - 1];
+/** An era with a closed range, earlier than currentEra: for "year outside its era" cases. */
+export const finiteEra = orderedEras.find((e) => e.endYear !== null) ?? orderedEras[0];
+
+/** A year comfortably inside an era. */
+export function yearIn(era: { startYear: number; endYear: number | null }): number {
+  return era.endYear === null ? era.startYear + 5 : Math.floor((era.startYear + era.endYear) / 2);
+}
+/** A year just past a closed era's end — outside it, whatever the boundaries are. */
+export function yearOutside(era: { endYear: number | null; startYear: number }): number {
+  return (era.endYear ?? era.startYear) + 1;
+}
 
 let counter = 0;
 
@@ -17,7 +44,7 @@ export function makeStory(overrides: Partial<Story> = {}): Story {
     slug: `story-${counter}`,
     title: `Story ${counter}`,
     excerpt: "An excerpt.",
-    timeline: { eraId: "age-of-crowns", year: 1200 },
+    timeline: { eraId: currentEra.id, year: yearIn(currentEra) },
     regionId: "varrow",
     links: [],
     access: "free",
@@ -37,15 +64,6 @@ export const testRegions: Region[] = [
   { id: "old-varrow", slug: "old-varrow", name: "Old Varrow", parentId: "varrow" },
   { id: "ironmarch", slug: "ironmarch", name: "The Ironmarch", parentId: null },
 ];
-
-export const testTimeline: Timeline = {
-  calendarName: "Reckoning of the Sundering",
-  yearSuffix: "AS",
-  eras: [
-    { id: "the-sundering", name: "The Sundering", startYear: 0, endYear: 112, order: 2 },
-    { id: "age-of-crowns", name: "The Age of Crowns", startYear: 113, endYear: null, order: 3 },
-  ],
-};
 
 /**
  * A content root for tests: the real world data (regions, eras, maps) with the

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { CoverStore } from "../../repository";
 import type { Story } from "../../types";
 import { CoversUnavailableError, StoryConflictError, StoryValidationError, type StoryDraft } from "../../write";
-import { fixtureContentPaths } from "../../test-fixtures";
+import { currentEra, fixtureContentPaths, yearIn } from "../../test-fixtures";
 import { createFsWorld, readFsContent } from "../fs";
 import { createKvStories } from "./index";
 import { createMemoryDocumentStore, HISTORY_LIMIT, type DocumentStore } from "./store";
@@ -13,7 +13,7 @@ const LAMP_ID = "01M2TZKSEC50JJ5MAH78S5RB7C";
 const draft: StoryDraft = {
   slug: "the-salt-oath",
   title: "The Salt Oath",
-  timeline: { eraId: "age-of-magic", year: 1250 },
+  timeline: { eraId: currentEra.id, year: yearIn(currentEra) },
   regionId: "silka",
   links: [{ targetId: LAMP_ID, kind: "prequel" }],
   access: "free",

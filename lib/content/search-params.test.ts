@@ -8,11 +8,11 @@ describe("parseLibrarySearchParams", () => {
 
   it("parses regions, eras, years and sort", () => {
     expect(
-      parseLibrarySearchParams({ region: "varrow,ironmarch", era: ["age-of-crowns"], from: "-40", to: "1300", sort: "newest" }),
+      parseLibrarySearchParams({ region: "varrow,ironmarch", era: ["some-era"], from: "-40", to: "1300", sort: "newest" }),
     ).toEqual({
       sort: "newest",
       regionIds: ["varrow", "ironmarch"],
-      eraIds: ["age-of-crowns"],
+      eraIds: ["some-era"],
       yearFrom: -40,
       yearTo: 1300,
     });

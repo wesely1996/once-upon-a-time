@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deriveStoryStats } from "./derive";
-import { makeStory, testId, testRegions, testTimeline } from "./test-fixtures";
+import { finiteEra, makeStory, testId, testRegions, testTimeline, yearOutside } from "./test-fixtures";
 import type { Story } from "./types";
 import { validateContent, type RawContent } from "./validate";
 
@@ -66,8 +66,9 @@ describe("validateContent", () => {
   });
 
   it("warns about years outside the era", () => {
-    expect(messages(setup([valid({ timeline: { eraId: "the-sundering", year: 500 } })]))).toEqual([
-      'warning: Year 500 is outside era "the-sundering" (0 to 112)',
+    const year = yearOutside(finiteEra);
+    expect(messages(setup([valid({ timeline: { eraId: finiteEra.id, year } })]))).toEqual([
+      `warning: Year ${year} is outside era "${finiteEra.id}" (${finiteEra.startYear} to ${finiteEra.endYear})`,
     ]);
   });
 

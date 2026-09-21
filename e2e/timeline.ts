@@ -42,3 +42,43 @@ export function eraSpan(era: Era): string {
   const y = (n: number) => (n < 0 ? `${Math.abs(n)} before ${yearSuffix}` : `${n} ${yearSuffix}`).trim();
   return era.endYear === null ? `${y(era.startYear)} onwards` : `${y(era.startYear)} to ${y(era.endYear)}`;
 }
+
+export function eraName(eraId: string): string {
+  const era = eras.find((e) => e.id === eraId);
+  if (!era) throw new Error(`Fixture references era "${eraId}" which isn't in data/timeline.json`);
+  return era.name;
+}
+
+// The fixture stories the reader-facing specs assert against; their eras must exist in the
+// timeline (validate:fixtures enforces it), so deriving from them keeps one source of truth.
+interface FixtureStory {
+  slug: string;
+  title: string;
+  status: string;
+  timeline: { eraId: string; year: number };
+}
+
+const fixtureStories: FixtureStory[] = JSON.parse(
+  readFileSync(path.join(process.cwd(), "e2e", "fixtures", "data", "stories.json"), "utf8"),
+);
+const published = fixtureStories.filter((s) => s.status === "published");
+
+export function fixtureStory(slug: string): FixtureStory {
+  const story = fixtureStories.find((s) => s.slug === slug);
+  if (!story) throw new Error(`No fixture story "${slug}" in e2e/fixtures/data/stories.json`);
+  return story;
+}
+
+/** How many published fixture stories the library lists in total. */
+export const publishedFixtureCount = published.length;
+
+/** Published fixture titles in an era, in world-chronological order. */
+export function fixtureTitlesInEra(eraId: string): string[] {
+  return published
+    .filter((s) => s.timeline.eraId === eraId)
+    .sort((a, b) => a.timeline.year - b.timeline.year)
+    .map((s) => s.title);
+}
+
+/** An era with no published fixture stories, for the "No tales from this age yet" section. */
+export const emptyEra: Era = eras.find((e) => !published.some((s) => s.timeline.eraId === e.id)) ?? eras[0];

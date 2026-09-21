@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyStoryQuery, expandRegions } from "./query";
-import { makeStory, testRegions } from "./test-fixtures";
+import { currentEra, finiteEra, makeStory, testRegions, yearIn } from "./test-fixtures";
 
 describe("expandRegions", () => {
   it("includes all descendants when asked", () => {
@@ -15,16 +15,19 @@ describe("expandRegions", () => {
 });
 
 describe("applyStoryQuery", () => {
-  const early = makeStory({ title: "Early", timeline: { eraId: "the-sundering", year: 41 }, regionId: "ironmarch" });
+  // Derived from the real timeline: an early era and the current one, so ordering and
+  // era filtering hold whatever the boundaries are (an earlier era always sorts first).
+  const middleYear = yearIn(currentEra);
+  const early = makeStory({ title: "Early", timeline: { eraId: finiteEra.id, year: yearIn(finiteEra) }, regionId: "ironmarch" });
   const middle = makeStory({
     title: "Middle",
-    timeline: { eraId: "age-of-crowns", year: 1247 },
+    timeline: { eraId: currentEra.id, year: middleYear },
     regionId: "varrow",
     publishedAt: "2026-06-01T00:00:00.000Z",
   });
   const late = makeStory({
     title: "Late",
-    timeline: { eraId: "age-of-crowns", year: 1251 },
+    timeline: { eraId: currentEra.id, year: middleYear + 1 },
     regionId: "old-varrow",
     access: "premium",
     publishedAt: "2025-01-01T00:00:00.000Z",
@@ -51,8 +54,8 @@ describe("applyStoryQuery", () => {
   });
 
   it("filters by era and year range (inclusive)", () => {
-    expect(applyStoryQuery(all, testRegions, { eraIds: ["the-sundering"] }).map((s) => s.title)).toEqual(["Early"]);
-    expect(applyStoryQuery(all, testRegions, { yearFrom: 1247, yearTo: 1250 }).map((s) => s.title)).toEqual(["Middle"]);
+    expect(applyStoryQuery(all, testRegions, { eraIds: [finiteEra.id] }).map((s) => s.title)).toEqual(["Early"]);
+    expect(applyStoryQuery(all, testRegions, { yearFrom: middleYear, yearTo: middleYear }).map((s) => s.title)).toEqual(["Middle"]);
   });
 
   it("filters by access level", () => {
@@ -60,9 +63,9 @@ describe("applyStoryQuery", () => {
   });
 
   it("breaks same-year ties by order, then title", () => {
-    const a = makeStory({ title: "B", timeline: { eraId: "age-of-crowns", year: 1300, order: 2 } });
-    const b = makeStory({ title: "A", timeline: { eraId: "age-of-crowns", year: 1300, order: 1 } });
-    const c = makeStory({ title: "C", timeline: { eraId: "age-of-crowns", year: 1300, order: 1 } });
+    const a = makeStory({ title: "B", timeline: { eraId: currentEra.id, year: middleYear, order: 2 } });
+    const b = makeStory({ title: "A", timeline: { eraId: currentEra.id, year: middleYear, order: 1 } });
+    const c = makeStory({ title: "C", timeline: { eraId: currentEra.id, year: middleYear, order: 1 } });
     expect(applyStoryQuery([a, c, b], testRegions).map((s) => s.title)).toEqual(["A", "C", "B"]);
   });
 

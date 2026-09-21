@@ -29,7 +29,7 @@ test("a writer publishes a story, and readers see it at once", async ({ page, br
 
   // A year outside its era is refused, and nothing typed is lost.
   await form.getByRole("button", { name: "Save draft" }).click();
-  await expect(form.getByText("The Age of Darkness runs from 0 AR to 869 AR")).toBeVisible();
+  await expect(form.getByText("The Age of Darkness runs from 0 AR to 1249 AR")).toBeVisible();
   await expect(form.getByLabel("Era")).toHaveValue("age-of-darkness");
   await expect(form.getByLabel("Region")).toHaveValue("silka");
   await expect(form.getByLabel("Story", { exact: true })).toHaveValue(/jar of salt/);

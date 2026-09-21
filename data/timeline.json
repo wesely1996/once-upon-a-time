@@ -6,23 +6,23 @@
       "id": "age-of-chaos",
       "name": "The Age of Chaos",
       "description": "The world before shape or law, when nothing held and nothing lasted.",
-      "startYear": -1000000,
-      "endYear": -100000,
+      "startYear": -100000,
+      "endYear": -10000,
       "order": 1
     },
     {
       "id": "age-of-gods",
       "name": "The Age of Gods",
       "description": "The gods walk the young world and make it fit to live in.",
-      "startYear": -99999,
-      "endYear": -10000,
+      "startYear": -9999,
+      "endYear": -4000,
       "order": 2
     },
     {
       "id": "war-of-the-eternals",
       "name": "The War of the Eternals",
       "description": "The powers that made the world turn on one another, and the world is nearly unmade.",
-      "startYear": -9999,
+      "startYear": -3999,
       "endYear": -1,
       "order": 3
     },
@@ -31,14 +31,14 @@
       "name": "The Age of Darkness",
       "description": "The gods are silent, magic is lost, and the survivors count the years from the end of the war.",
       "startYear": 0,
-      "endYear": 869,
+      "endYear": 1249,
       "order": 4
     },
     {
       "id": "age-of-magic",
       "name": "The Age of Magic",
       "description": "Magic returns to the world, and the present day is written in it.",
-      "startYear": 870,
+      "startYear": 1250,
       "endYear": null,
       "order": 5
     }

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { currentEra, yearIn } from "./timeline";
 
 // The test writer sets one profile, then writes under it, so these run in order.
 test.describe.configure({ mode: "serial" });
@@ -49,8 +50,8 @@ test("the byline on a new tale carries the writer's name to their profile", asyn
   const form = page.getByRole("main").locator("form").filter({ visible: true, has: page.getByLabel("Title", { exact: true }) });
   await form.getByLabel("Title", { exact: true }).fill(title);
   await form.getByLabel("Story", { exact: true }).fill("Every debt in Varrow was written small, and every one of them came due.");
-  await form.getByLabel("Era").selectOption("age-of-magic");
-  await form.getByLabel(/^Year/).fill("1240");
+  await form.getByLabel("Era").selectOption(currentEra.id);
+  await form.getByLabel(/^Year/).fill(String(yearIn(currentEra)));
   await form.getByLabel("Region").selectOption("silka");
   await form.getByLabel("Status").selectOption("published");
   await form.getByRole("button", { name: "Publish" }).click();
